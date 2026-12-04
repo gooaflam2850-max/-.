@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نبض</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'Tajawal', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Arabic Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+
+  <!-- Minimal Top Bar -->
+  <header class="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-xl font-extrabold text-[#1877f2] dark:text-sky-400">نبض</span>
+        <span id="userStatusBadge" class="text-xs text-slate-500 dark:text-slate-400 truncate">وضع الزائر</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="themeToggleBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold cursor-pointer"
+          title="تبديل المظهر"
+        >
+          <span class="dark:hidden">ليلي</span>
+          <span class="hidden dark:inline">نهاري</span>
+        </button>
+
+        <button
+          id="authActionBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg bg-[#1877f2] hover:bg-[#166fe5] text-white text-xs font-bold cursor-pointer"
+        >
+          دخول
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-xl mx-auto px-4 py-5 space-y-4">
+
+    <!-- Subtle Notice / Toast Banner -->
+    <div id="noticeBox" class="hidden rounded-xl px-4 py-2.5 text-xs font-bold border"></div>
+
+    <!-- Compact Create Post Box -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+      <textarea
+        id="postInput"
+        rows="2"
+        placeholder="بماذا تفكر؟"
+        class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#1877f2]"
+      ></textarea>
+
+      <!-- Image Preview & Clear -->
+      <div id="imagePreviewBox" class="hidden space-y-2">
+        <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+          <img id="imagePreviewEl" src="" alt="معاينة الصورة" class="w-full max-h-64 object-cover" />
+          <button
+            id="clearImageBtn"
+            type="button"
+            class="absolute top-2 left-2 bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer"
+          >
+            إزالة الصورة
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+          <span>صورة</span>
+          <input id="postImageInput" type="file" accept="image/*" class="hidden" />
+        </label>
+
+        <button
+          id="publishBtn"
+          type="button"
+          class="px-5 py-2 rounded-xl bg-[#1877f2] hover:bg-[#166fe5] text-white text-sm font-bold cursor-pointer"
+        >
+          نشر
+        </button>
+      </div>
+    </section>
+
+    <!-- Posts Feed -->
+    <section id="postsFeed" class="space-y-3"></section>
+  </main>
+
+  <!-- Simple Auth Modal (Sign In / Sign Up / Guest) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="authModalTitle" class="text-base font-extrabold">تسجيل الدخول</h2>
+        <button id="closeAuthModalBtn" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-sm font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button id="switchLoginBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-[#1877f2] cursor-pointer">دخول</button>
+        <button id="switchSignupBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">حساب جديد</button>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <div id="nameFieldWrap" class="hidden">
+          <input
+            id="authNameInput"
+            type="text"
+            placeholder="الاسم"
+            class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877f2]"
+          />
+        </div>
+
+        <input
+          id="authEmailInput"
+          type="email"
+          required
+          dir="ltr"
+          placeholder="email@example.com"
+          class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-[#1877f2]"
+        />
+
+        <input
+          id="authPasswordInput"
+          type="password"
+          required
+          minlength="6"
+          dir="ltr"
+          placeholder="••••••••"
+          class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-[#1877f2]"
+        />
+
+        <button
+          id="authSubmitBtn"
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#166fe5] text-white text-sm font-bold cursor-pointer"
+        >
+          دخول
+        </button>
+      </form>
+
+      <button
+        id="guestModeBtn"
+        type="button"
+        class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+      >
+        استمرار كزائر
+      </button>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      updateProfile
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      arrayUnion,
+      arrayRemove,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyAi2IKMVcXF2cvbDOEesbtbyH94InhcNaI',
+      authDomain: 'ygguhggy6.firebaseapp.com',
+      projectId: 'ygguhggy6',
+      storageBucket: 'ygguhggy6.firebasestorage.app',
+      messagingSenderId: '1091664918758',
+      appId: '1:1091664918758:web:48d5975d273c661500e327'
+    };
+
+    const STORAGE_KEYS = {
+      THEME: 'nabd_simple_theme',
+      GUEST_POSTS: 'nabd_simple_guest_posts'
+    };
+
+    // Initialize Firebase safely with graceful fallback
+    let auth = null;
+    let db = null;
+    let firebaseReady = false;
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      firebaseReady = true;
+    } catch (err) {
+      console.error('Firebase init error:', err);
+      firebaseReady = false;
+    }
+
+    let currentUser = null;
+    let livePosts = [];
+    let guestPosts = loadGuestPosts();
+    let unsubscribePosts = null;
+    let pendingImageDataUrl = '';
+    let isSignupMode = false;
+    let noticeTimer = null;
+
+    function loadGuestPosts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.GUEST_POSTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      return [
+        {
+          id: 'welcome_1',
+          authorId: 'system',
+          authorName: 'نبض',
+          content: 'مرحباً بك في نبض! اكتب منشوراً جديداً أو سجل دخولك للمزامنة الفورية.',
+          imageUrl: '',
+          createdAt: Date.now() - 1000 * 60 * 5,
+          likes: [],
+          comments: [
+            { id: 'c_welcome_1', authorName: 'أحمد', text: 'واجهة بسيطة وسريعة جداً.', createdAt: Date.now() - 1000 * 60 * 2 }
+          ]
+        }
+      ];
+    }
+
+    function saveGuestPosts() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.GUEST_POSTS, JSON.stringify(guestPosts));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function showNotice(msg, type = 'info') {
+      const box = document.getElementById('noticeBox');
+      if (!box) return;
+      const styles = {
+        info: 'bg-sky-50 dark:bg-sky-950/50 text-sky-900 dark:text-sky-200 border-sky-200 dark:border-sky-800',
+        success: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800',
+        error: 'bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-800'
+      };
+      box.className = `rounded-xl px-4 py-2.5 text-xs font-bold border ${styles[type] || styles.info}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(ts) {
+      const millis = typeof ts === 'number' ? ts : Date.now();
+      const diffSec = Math.max(1, Math.floor((Date.now() - millis) / 1000));
+      if (diffSec < 60) return 'الآن';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `منذ ${diffMin} د`;
+      const diffHours = Math.floor(diffMin / 60);
+      if (diffHours < 24) return `منذ ${diffHours} س`;
+      const diffDays = Math.floor(diffHours / 24);
+      return `منذ ${diffDays} ي`;
+    }
+
+    function getActorId() {
+      return currentUser ? currentUser.uid : 'guest';
+    }
+
+    function getActorName() {
+      if (currentUser) {
+        return currentUser.displayName || currentUser.email?.split('@')[0] || 'مستخدم';
+      }
+      return 'زائر';
+    }
+
+    function getVisiblePosts() {
+      const list = currentUser && firebaseReady ? [...livePosts] : [...guestPosts];
+      return list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    // Compress uploaded image in browser before attaching
+    function compressImage(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('اختر صورة صحيحة'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('تعذّر قراءة الصورة'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('تعذّر تحميل الصورة'));
+          img.onload = () => {
+            try {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              let dataUrl = canvas.toDataURL('image/jpeg', quality);
+              if (dataUrl.length > 550 * 1024) {
+                dataUrl = canvas.toDataURL('image/jpeg', 0.5);
+              }
+              resolve(dataUrl);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function subscribePosts() {
+      if (typeof unsubscribePosts === 'function') {
+        unsubscribePosts();
+        unsubscribePosts = null;
+      }
+      if (!db || !currentUser) {
+        renderAll();
+        return;
+      }
+
+      try {
+        unsubscribePosts = onSnapshot(
+          collection(db, 'posts'),
+          (snap) => {
+            const arr = [];
+            snap.forEach((docSnap) => {
+              const d = docSnap.data();
+              const ts =
+                typeof d.createdAtMillis === 'number'
+                  ? d.createdAtMillis
+                  : d.createdAt && typeof d.createdAt.toMillis === 'function'
+                  ? d.createdAt.toMillis()
+                  : Date.now();
+              arr.push({
+                id: docSnap.id,
+                authorId: d.authorId || '',
+                authorName: d.authorName || 'مستخدم',
+                content: d.content || '',
+                imageUrl: d.imageUrl || '',
+                createdAt: ts,
+                likes: Array.isArray(d.likes) ? d.likes : [],
+                comments: Array.isArray(d.comments) ? d.comments : []
+              });
+            });
+            livePosts = arr;
+            renderAll();
+          },
+          (err) => {
+            console.error('Firestore snapshot error:', err);
+            showNotice('تعذّر المزامنة المباشرة مع قاعدة البيانات. تأكد من إعدادات Firestore.', 'error');
+            renderAll();
+          }
+        );
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function publishPost() {
+      const input = document.getElementById('postInput');
+      const content = (input?.value || '').trim();
+      const imageUrl = pendingImageDataUrl || '';
+
+      if (!content && !imageUrl) {
+        showNotice('اكتب نصاً أو اختر صورة قبل النشر', 'error');
+        return;
+      }
+
+      const actorId = getActorId();
+      const authorName = getActorName();
+      const now = Date.now();
+
+      const payload = {
+        authorId,
+        authorName,
+        content,
+        imageUrl,
+        createdAtMillis: now,
+        likes: [],
+        comments: []
+      };
+
+      try {
+        if (currentUser && db) {
+          const ref = doc(collection(db, 'posts'));
+          await setDoc(ref, { ...payload, createdAt: serverTimestamp() });
+          showNotice('تم النشر', 'success');
+        } else {
+          guestPosts.unshift({ id: 'gp_' + now, ...payload, createdAt: now });
+          saveGuestPosts();
+          renderAll();
+          showNotice('تم النشر في وضع الزائر', 'success');
+        }
+
+        if (input) input.value = '';
+        clearImagePreview();
+      } catch (err) {
+        console.error('Publish error:', err);
+        showNotice('تعذّر نشر المنشور', 'error');
+      }
+    }
+
+    async function toggleLike(postId) {
+      const actorId = getActorId();
+      const posts = getVisiblePosts();
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+
+      const likes = Array.isArray(post.likes) ? post.likes : [];
+      const liked = likes.includes(actorId);
+
+      if (currentUser && db) {
+        try {
+          await updateDoc(doc(db, 'posts', postId), {
+            likes: liked ? arrayRemove(actorId) : arrayUnion(actorId)
+          });
+        } catch (err) {
+          console.error('Like error:', err);
+          showNotice('تعذّر تحديث الإعجاب', 'error');
+        }
+      } else {
+        const target = guestPosts.find((p) => p.id === postId);
+        if (target) {
+          target.likes = liked ? target.likes.filter((id) => id !== actorId) : [...target.likes, actorId];
+          saveGuestPosts();
+          renderAll();
+        }
+      }
+    }
+
+    async function deletePost(postId) {
+      const actorId = getActorId();
+      const post = getVisiblePosts().find((p) => p.id === postId);
+      if (!post || post.authorId !== actorId) return;
+
+      if (currentUser && db) {
+        try {
+          await deleteDoc(doc(db, 'posts', postId));
+          showNotice('تم حذف المنشور', 'info');
+        } catch (err) {
+          console.error('Delete error:', err);
+          showNotice('تعذّر حذف المنشور', 'error');
+        }
+      } else {
+        guestPosts = guestPosts.filter((p) => p.id !== postId);
+        saveGuestPosts();
+        renderAll();
+        showNotice('تم حذف المنشور', 'info');
+      }
+    }
+
+    async function addComment(postId, text) {
+      const trimmed = (text || '').trim();
+      if (!trimmed) return;
+
+      const commentObj = {
+        id: 'cmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        authorName: getActorName(),
+        text: trimmed,
+        createdAt: Date.now()
+      };
+
+      if (currentUser && db) {
+        try {
+          await updateDoc(doc(db, 'posts', postId), {
+            comments: arrayUnion(commentObj)
+          });
+        } catch (err) {
+          console.error('Comment error:', err);
+          showNotice('تعذّر إضافة التعليق', 'error');
+        }
+      } else {
+        const target = guestPosts.find((p) => p.id === postId);
+        if (target) {
+          if (!Array.isArray(target.comments)) target.comments = [];
+          target.comments.push(commentObj);
+          saveGuestPosts();
+          renderAll();
+        }
+      }
+    }
+
+    function clearImagePreview() {
+      pendingImageDataUrl = '';
+      const fileInput = document.getElementById('postImageInput');
+      const box = document.getElementById('imagePreviewBox');
+      const img = document.getElementById('imagePreviewEl');
+      if (fileInput) fileInput.value = '';
+      if (img) img.src = '';
+      if (box) box.classList.add('hidden');
+    }
+
+    function renderHeader() {
+      const statusBadge = document.getElementById('userStatusBadge');
+      const authBtn = document.getElementById('authActionBtn');
+
+      if (currentUser) {
+        const name = getActorName();
+        if (statusBadge) statusBadge.textContent = name;
+        if (authBtn) authBtn.textContent = 'خروج';
+      } else {
+        if (statusBadge) statusBadge.textContent = 'وضع الزائر';
+        if (authBtn) authBtn.textContent = 'دخول';
+      }
+    }
+
+    function renderFeed() {
+      const feedEl = document.getElementById('postsFeed');
+      if (!feedEl) return;
+
+      const posts = getVisiblePosts();
+      const actorId = getActorId();
+
+      if (posts.length === 0) {
+        feedEl.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-center text-sm text-slate-500">
+            لا توجد منشورات بعد.
+          </div>
+        `;
+        return;
+      }
+
+      feedEl.innerHTML = posts
+        .map((post) => {
+          const initial = Array.from((post.authorName || 'ن').trim())[0] || 'ن';
+          const likes = Array.isArray(post.likes) ? post.likes : [];
+          const likedByMe = likes.includes(actorId);
+          const isMine = Boolean(post.authorId && post.authorId === actorId);
+          const comments = Array.isArray(post.comments) ? post.comments : [];
+
+          return `
+            <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+              <!-- Author Row -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                    ${escapeHtml(initial)}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold truncate">${escapeHtml(post.authorName)}</div>
+                    <div class="text-[11px] text-slate-400">${formatTime(post.createdAt)}</div>
+                  </div>
+                </div>
+
+                ${
+                  isMine
+                    ? `<button type="button" data-delete-post="${escapeHtml(post.id)}" class="text-xs font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1 rounded-lg cursor-pointer">حذف</button>`
+                    : ''
+                }
+              </div>
+
+              <!-- Post Text -->
+              ${
+                post.content
+                  ? `<p class="text-sm leading-relaxed whitespace-pre-line text-slate-800 dark:text-slate-100">${escapeHtml(post.content)}</p>`
+                  : ''
+              }
+
+              <!-- Post Image -->
+              ${
+                post.imageUrl
+                  ? `<img src="${escapeHtml(post.imageUrl)}" alt="صورة منشور" class="w-full max-h-96 object-cover rounded-xl bg-slate-100 dark:bg-slate-800" onerror="this.classList.add('hidden')" />`
+                  : ''
+              }
+
+              <!-- Like Button -->
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <button
+                  type="button"
+                  data-like-post="${escapeHtml(post.id)}"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    likedByMe
+                      ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }"
+                >
+                  أعجبني (${likes.length})
+                </button>
+                <span class="text-xs text-slate-400">${comments.length} تعليق</span>
+              </div>
+
+              <!-- Comments List & Add Input -->
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                ${comments
+                  .map(
+                    (c) => `
+                    <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2 text-xs">
+                      <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(c.authorName || 'مستخدم')}: </span>
+                      <span class="text-slate-700 dark:text-slate-200">${escapeHtml(c.text || '')}</span>
+                    </div>
+                  `
+                  )
+                  .join('')}
+
+                <form data-comment-form="${escapeHtml(post.id)}" class="flex items-center gap-2 pt-1">
+                  <input
+                    type="text"
+                    name="comment"
+                    placeholder="اكتب تعليقاً..."
+                    class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#1877f2]"
+                  />
+                  <button
+                    type="submit"
+                    class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold cursor-pointer"
+                  >
+                    إرسال
+                  </button>
+                </form>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderFeed();
+    }
+
+    // Auth Modal Helpers
+    function openAuthModal() {
+      isSignupMode = false;
+      syncAuthUI();
+      document.getElementById('authModal')?.classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal')?.classList.add('hidden');
+    }
+
+    function syncAuthUI() {
+      const title = document.getElementById('authModalTitle');
+      const loginBtn = document.getElementById('switchLoginBtn');
+      const signupBtn = document.getElementById('switchSignupBtn');
+      const nameWrap = document.getElementById('nameFieldWrap');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      if (title) title.textContent = isSignupMode ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+      if (nameWrap) nameWrap.classList.toggle('hidden', !isSignupMode);
+      if (submitBtn) submitBtn.textContent = isSignupMode ? 'إنشاء حساب' : 'دخول';
+
+      if (loginBtn && signupBtn) {
+        if (!isSignupMode) {
+          loginBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-[#1877f2] cursor-pointer';
+          signupBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer';
+        } else {
+          signupBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-[#1877f2] cursor-pointer';
+          loginBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer';
+        }
+      }
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', saved ? saved === 'dark' : prefersDark);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function bindEvents() {
+      // Theme toggle
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, dark ? 'dark' : 'light');
+        } catch (err) {
+          console.error(err);
+        }
+      });
+
+      // Auth button (sign out if logged in, open modal if guest)
+      document.getElementById('authActionBtn')?.addEventListener('click', async () => {
+        if (currentUser && auth) {
+          try {
+            await signOut(auth);
+            showNotice('تم تسجيل الخروج', 'info');
+          } catch (err) {
+            console.error(err);
+            showNotice('تعذّر تسجيل الخروج', 'error');
+          }
+        } else {
+          openAuthModal();
+        }
+      });
+
+      document.getElementById('closeAuthModalBtn')?.addEventListener('click', closeAuthModal);
+      document.getElementById('switchLoginBtn')?.addEventListener('click', () => { isSignupMode = false; syncAuthUI(); });
+      document.getElementById('switchSignupBtn')?.addEventListener('click', () => { isSignupMode = true; syncAuthUI(); });
+
+      document.getElementById('guestModeBtn')?.addEventListener('click', () => {
+        closeAuthModal();
+        showNotice('أنت الآن في وضع الزائر', 'info');
+      });
+
+      document.getElementById('authForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!firebaseReady || !auth) {
+          showNotice('تعذّر الاتصال بـ Firebase حالياً', 'error');
+          return;
+        }
+
+        const name = (document.getElementById('authNameInput')?.value || '').trim();
+        const email = (document.getElementById('authEmailInput')?.value || '').trim();
+        const password = document.getElementById('authPasswordInput')?.value || '';
+
+        try {
+          if (isSignupMode) {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            const displayName = name || email.split('@')[0] || 'مستخدم';
+            await updateProfile(cred.user, { displayName });
+            if (db) {
+              await setDoc(doc(db, 'users', cred.user.uid), { displayName, email }, { merge: true });
+            }
+            showNotice('تم إنشاء الحساب بنجاح', 'success');
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+            showNotice('تم تسجيل الدخول', 'success');
+          }
+          document.getElementById('authForm')?.reset();
+          closeAuthModal();
+        } catch (err) {
+          console.error('Auth error:', err);
+          showNotice('تحقق من البريد وكلمة المرور أو تفعيل Email/Password في Firebase', 'error');
+        }
+      });
+
+      // Image upload & compression
+      document.getElementById('postImageInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          pendingImageDataUrl = await compressImage(file);
+          const box = document.getElementById('imagePreviewBox');
+          const img = document.getElementById('imagePreviewEl');
+          if (img) img.src = pendingImageDataUrl;
+          if (box) box.classList.remove('hidden');
+        } catch (err) {
+          console.error(err);
+          showNotice(err?.message || 'تعذّر تحميل الصورة', 'error');
+          clearImagePreview();
+        }
+      });
+
+      document.getElementById('clearImageBtn')?.addEventListener('click', clearImagePreview);
+
+      // Publish post
+      document.getElementById('publishBtn')?.addEventListener('click', publishPost);
+
+      // Delegated feed interactions (like, delete, comment)
+      document.addEventListener('click', (e) => {
+        const likeBtn = e.target.closest('[data-like-post]');
+        if (likeBtn) return toggleLike(likeBtn.dataset.likePost);
+
+        const delBtn = e.target.closest('[data-delete-post]');
+        if (delBtn) return deletePost(delBtn.dataset.deletePost);
+      });
+
+      document.addEventListener('submit', (e) => {
+        const form = e.target.closest('[data-comment-form]');
+        if (form) {
+          e.preventDefault();
+          const input = form.querySelector('input[name="comment"]');
+          const text = input?.value || '';
+          if (text.trim()) {
+            addComment(form.dataset.commentForm, text);
+            input.value = '';
+          }
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      bindEvents();
+      renderAll();
+
+      if (firebaseReady && auth) {
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user || null;
+          subscribePosts();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
