@@ -91,6 +91,22 @@
       background: #e2e8f0;
       color: #0f172a;
     }
+    button.danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    button.like-btn {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    button.like-btn.liked {
+      background: #fee2e2;
+      color: #dc2626;
+    }
     button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
@@ -103,17 +119,18 @@
       border: 1px solid #e2e8f0;
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .post-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
-      font-size: 13px;
+      gap: 8px;
     }
     .author {
       font-weight: 700;
+      font-size: 14px;
       color: #0f172a;
     }
     .time {
@@ -124,7 +141,43 @@
       font-size: 14px;
       line-height: 1.6;
       white-space: pre-line;
-      margin: 0;
+      margin: 0 0 10px 0;
+    }
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+      margin-bottom: 10px;
+    }
+    .comments-box {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+    }
+    .comment-item {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .comment-author {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .comment-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .comment-form input {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .comment-form button {
+      padding: 8px 12px;
+      font-size: 12px;
     }
     .log-box {
       background: #0f172a;
@@ -192,10 +245,15 @@
     import {
       getFirestore,
       collection,
+      doc,
       addDoc,
+      updateDoc,
+      deleteDoc,
       onSnapshot,
       query,
-      orderBy
+      orderBy,
+      arrayUnion,
+      arrayRemove
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
     import {
       getAuth,
@@ -252,6 +310,11 @@
 
     let currentUser = null;
     let isSignup = false;
+    let currentPosts = [];
+
+    function getActorId() {
+      return currentUser ? currentUser.uid : 'guest';
+    }
 
     function getDisplayAuthor() {
       if (currentUser) {
@@ -286,6 +349,8 @@
         modeLoginBtn.classList.remove('secondary');
         modeSignupBtn.classList.add('secondary');
       }
+
+      renderPosts(currentPosts);
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -380,18 +445,58 @@
         return;
       }
 
+      const actorId = getActorId();
+
       feedEl.innerHTML = posts
-        .map(
-          (p) => `
-          <article class="post">
-            <div class="post-head">
-              <span class="author">${escapeHtml(p.authorName || 'زائر')}</span>
-              <span class="time">${formatTime(p.createdAt)}</span>
-            </div>
-            <p class="content">${escapeHtml(p.content || '')}</p>
-          </article>
-        `
-        )
+        .map((p) => {
+          const likes = Array.isArray(p.likes) ? p.likes : [];
+          const liked = likes.includes(actorId);
+          const comments = Array.isArray(p.comments) ? p.comments : [];
+          const canDelete = Boolean(p.authorId && p.authorId === actorId);
+
+          return `
+            <article class="post">
+              <div class="post-head">
+                <div>
+                  <span class="author">${escapeHtml(p.authorName || 'زائر')}</span>
+                  <span class="time"> • ${formatTime(p.createdAt)}</span>
+                </div>
+                ${
+                  canDelete
+                    ? `<button type="button" class="danger" data-delete="${escapeHtml(p.id)}">حذف</button>`
+                    : ''
+                }
+              </div>
+
+              <p class="content">${escapeHtml(p.content || '')}</p>
+
+              <div class="actions-bar">
+                <button type="button" class="like-btn ${liked ? 'liked' : ''}" data-like="${escapeHtml(p.id)}">
+                  أعجبني (${likes.length})
+                </button>
+                <span class="time">${comments.length} تعليق</span>
+              </div>
+
+              <div class="comments-box">
+                ${comments
+                  .map(
+                    (c) => `
+                    <div class="comment-item">
+                      <span class="comment-author">${escapeHtml(c.authorName || 'مستخدم')}: </span>
+                      <span>${escapeHtml(c.text || '')}</span>
+                    </div>
+                  `
+                  )
+                  .join('')}
+
+                <form class="comment-form" data-comment-form="${escapeHtml(p.id)}">
+                  <input type="text" name="comment" placeholder="اكتب تعليقاً..." />
+                  <button type="submit">إرسال</button>
+                </form>
+              </div>
+            </article>
+          `;
+        })
         .join('');
     }
 
@@ -405,11 +510,15 @@
           list.push({
             id: docSnap.id,
             authorName: d.authorName || 'زائر',
+            authorId: d.authorId || '',
             content: d.content || '',
-            createdAt: typeof d.createdAt === 'number' ? d.createdAt : Date.now()
+            createdAt: typeof d.createdAt === 'number' ? d.createdAt : Date.now(),
+            likes: Array.isArray(d.likes) ? d.likes : [],
+            comments: Array.isArray(d.comments) ? d.comments : []
           });
         });
-        renderPosts(list);
+        currentPosts = list;
+        renderPosts(currentPosts);
       },
       (err) => {
         log('خطأ في قراءة المنشورات: ' + (err?.message || err));
@@ -431,9 +540,11 @@
       try {
         const docRef = await addDoc(collection(db, 'posts'), {
           authorName,
-          authorId: currentUser ? currentUser.uid : 'guest',
+          authorId: getActorId(),
           content,
-          createdAt: Date.now()
+          createdAt: Date.now(),
+          likes: [],
+          comments: []
         });
         postInput.value = '';
         log('تم النشر بنجاح! ID: ' + docRef.id);
@@ -441,6 +552,62 @@
         log('فشل النشر: ' + (err?.message || err));
       } finally {
         publishBtn.disabled = false;
+      }
+    });
+
+    feedEl.addEventListener('click', async (e) => {
+      const likeBtn = e.target.closest('[data-like]');
+      if (likeBtn) {
+        const postId = likeBtn.dataset.like;
+        const post = currentPosts.find((item) => item.id === postId);
+        if (!post) return;
+        const actorId = getActorId();
+        const alreadyLiked = post.likes.includes(actorId);
+
+        try {
+          await updateDoc(doc(db, 'posts', postId), {
+            likes: alreadyLiked ? arrayRemove(actorId) : arrayUnion(actorId)
+          });
+        } catch (err) {
+          log('خطأ الإعجاب: ' + (err?.message || err));
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete]');
+      if (delBtn) {
+        const postId = delBtn.dataset.delete;
+        try {
+          await deleteDoc(doc(db, 'posts', postId));
+          log('تم حذف المنشور.');
+        } catch (err) {
+          log('خطأ الحذف: ' + (err?.message || err));
+        }
+      }
+    });
+
+    feedEl.addEventListener('submit', async (e) => {
+      const form = e.target.closest('[data-comment-form]');
+      if (!form) return;
+      e.preventDefault();
+
+      const postId = form.dataset.commentForm;
+      const input = form.querySelector('input[name="comment"]');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+
+      try {
+        await updateDoc(doc(db, 'posts', postId), {
+          comments: arrayUnion({
+            id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            authorName: getDisplayAuthor(),
+            text,
+            createdAt: Date.now()
+          })
+        });
+        input.value = '';
+      } catch (err) {
+        log('خطأ التعليق: ' + (err?.message || err));
       }
     });
 
