@@ -26,6 +26,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
     .brand {
       font-size: 20px;
@@ -35,6 +42,9 @@
     .badge {
       font-size: 12px;
       color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .card {
       background: #ffffff;
@@ -42,6 +52,11 @@
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      font-weight: 700;
     }
     .row {
       display: flex;
@@ -66,14 +81,22 @@
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 14px;
+      padding: 9px 16px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    button.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
     }
     button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+    .hidden {
+      display: none !important;
     }
     .post {
       background: #ffffff;
@@ -117,12 +140,38 @@
 <body>
   <div class="container">
     <div class="header">
-      <span class="brand">نبض</span>
-      <span class="badge">الخطوة 1: النشر والعرض المباشر</span>
+      <div class="header-left">
+        <span class="brand">نبض</span>
+        <span id="userBadge" class="badge">وضع الزائر</span>
+      </div>
+      <button id="authToggleBtn" type="button">دخول / حساب</button>
     </div>
 
-    <div class="card">
+    <!-- Auth Box -->
+    <div id="authCard" class="card hidden">
+      <h3 id="authTitle" class="card-title">تسجيل الدخول</h3>
       <div class="row">
+        <button id="modeLoginBtn" type="button">دخول</button>
+        <button id="modeSignupBtn" type="button" class="secondary">حساب جديد</button>
+      </div>
+      <div id="nameWrap" class="row hidden">
+        <input id="nameInput" type="text" placeholder="الاسم الظاهر" />
+      </div>
+      <div class="row">
+        <input id="emailInput" type="email" dir="ltr" placeholder="email@example.com" />
+      </div>
+      <div class="row">
+        <input id="passwordInput" type="password" dir="ltr" placeholder="كلمة المرور (6 أحرف فأكثر)" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button id="closeAuthBtn" type="button" class="secondary">إغلاق</button>
+        <button id="submitAuthBtn" type="button">دخول</button>
+      </div>
+    </div>
+
+    <!-- Create Post Box -->
+    <div class="card">
+      <div id="guestNameRow" class="row">
         <input id="authorInput" type="text" placeholder="اسمك (اختياري، الافتراضي: زائر)" />
       </div>
       <div class="row">
@@ -148,9 +197,30 @@
       query,
       orderBy
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      updateProfile
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 
     const logBox = document.getElementById('logBox');
     const feedEl = document.getElementById('feed');
+    const userBadge = document.getElementById('userBadge');
+    const authToggleBtn = document.getElementById('authToggleBtn');
+    const authCard = document.getElementById('authCard');
+    const authTitle = document.getElementById('authTitle');
+    const modeLoginBtn = document.getElementById('modeLoginBtn');
+    const modeSignupBtn = document.getElementById('modeSignupBtn');
+    const nameWrap = document.getElementById('nameWrap');
+    const nameInput = document.getElementById('nameInput');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const submitAuthBtn = document.getElementById('submitAuthBtn');
+    const closeAuthBtn = document.getElementById('closeAuthBtn');
+    const guestNameRow = document.getElementById('guestNameRow');
     const authorInput = document.getElementById('authorInput');
     const postInput = document.getElementById('postInput');
     const publishBtn = document.getElementById('publishBtn');
@@ -175,6 +245,113 @@
       messagingSenderId: '1091664918758',
       appId: '1:1091664918758:web:48d5975d273c661500e327'
     };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let currentUser = null;
+    let isSignup = false;
+
+    function getDisplayAuthor() {
+      if (currentUser) {
+        return currentUser.displayName || currentUser.email?.split('@')[0] || 'مستخدم';
+      }
+      return authorInput.value.trim() || 'زائر';
+    }
+
+    function syncAuthUI() {
+      if (currentUser) {
+        const name = currentUser.displayName || currentUser.email || 'مستخدم';
+        userBadge.textContent = name;
+        authToggleBtn.textContent = 'خروج';
+        authCard.classList.add('hidden');
+        guestNameRow.classList.add('hidden');
+      } else {
+        userBadge.textContent = 'وضع الزائر';
+        authToggleBtn.textContent = 'دخول / حساب';
+        guestNameRow.classList.remove('hidden');
+      }
+
+      if (isSignup) {
+        authTitle.textContent = 'إنشاء حساب جديد';
+        submitAuthBtn.textContent = 'إنشاء حساب';
+        nameWrap.classList.remove('hidden');
+        modeSignupBtn.classList.remove('secondary');
+        modeLoginBtn.classList.add('secondary');
+      } else {
+        authTitle.textContent = 'تسجيل الدخول';
+        submitAuthBtn.textContent = 'دخول';
+        nameWrap.classList.add('hidden');
+        modeLoginBtn.classList.remove('secondary');
+        modeSignupBtn.classList.add('secondary');
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user || null;
+      syncAuthUI();
+      log(currentUser ? 'تم تسجيل الدخول: ' + (currentUser.email || currentUser.uid) : 'في وضع الزائر.');
+    });
+
+    authToggleBtn.addEventListener('click', async () => {
+      if (currentUser) {
+        try {
+          await signOut(auth);
+          log('تم تسجيل الخروج.');
+        } catch (err) {
+          log('خطأ تسجيل الخروج: ' + (err?.message || err));
+        }
+      } else {
+        authCard.classList.toggle('hidden');
+      }
+    });
+
+    closeAuthBtn.addEventListener('click', () => {
+      authCard.classList.add('hidden');
+    });
+
+    modeLoginBtn.addEventListener('click', () => {
+      isSignup = false;
+      syncAuthUI();
+    });
+
+    modeSignupBtn.addEventListener('click', () => {
+      isSignup = true;
+      syncAuthUI();
+    });
+
+    submitAuthBtn.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const displayName = nameInput.value.trim() || email.split('@')[0] || 'مستخدم';
+
+      if (!email || !password) {
+        log('أدخل البريد الإلكتروني وكلمة المرور.');
+        return;
+      }
+
+      submitAuthBtn.disabled = true;
+      try {
+        if (isSignup) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName });
+          currentUser = auth.currentUser;
+          syncAuthUI();
+          log('تم إنشاء الحساب وتسجيل الدخول باسم: ' + displayName);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          log('تم تسجيل الدخول بنجاح.');
+        }
+        emailInput.value = '';
+        passwordInput.value = '';
+        nameInput.value = '';
+      } catch (err) {
+        log('خطأ المصادقة: ' + (err?.code || '') + ' - ' + (err?.message || err));
+      } finally {
+        submitAuthBtn.disabled = false;
+      }
+    });
 
     function formatTime(ts) {
       const millis = typeof ts === 'number' ? ts : Date.now();
@@ -218,10 +395,6 @@
         .join('');
     }
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    log('تم الاتصال بـ Firestore.');
-
     const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
     onSnapshot(
       q,
@@ -237,7 +410,6 @@
           });
         });
         renderPosts(list);
-        log('تم تحديث المنشورات (' + list.length + ').');
       },
       (err) => {
         log('خطأ في قراءة المنشورات: ' + (err?.message || err));
@@ -246,7 +418,7 @@
 
     publishBtn.addEventListener('click', async () => {
       const content = postInput.value.trim();
-      const authorName = authorInput.value.trim() || 'زائر';
+      const authorName = getDisplayAuthor();
 
       if (!content) {
         log('اكتب نص المنشور أولاً.');
@@ -259,6 +431,7 @@
       try {
         const docRef = await addDoc(collection(db, 'posts'), {
           authorName,
+          authorId: currentUser ? currentUser.uid : 'guest',
           content,
           createdAt: Date.now()
         });
@@ -270,6 +443,8 @@
         publishBtn.disabled = false;
       }
     });
+
+    syncAuthUI();
   </script>
 </body>
 </html>
