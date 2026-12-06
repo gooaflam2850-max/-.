@@ -95,7 +95,6 @@
       flex-shrink: 0;
     }
 
-    /* Navigation Tabs */
     .nav-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -236,6 +235,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .preview-box {
@@ -261,6 +261,26 @@
       padding: 5px 10px;
       font-size: 11px;
       z-index: 2;
+    }
+
+    .upload-progress-wrap {
+      margin-bottom: 10px;
+    }
+
+    .upload-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--soft-btn);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .upload-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s;
     }
 
     .post {
@@ -317,7 +337,6 @@
       display: block;
     }
 
-    /* Reels Vertical Frame */
     .reel-frame {
       width: 100%;
       max-width: 340px;
@@ -405,13 +424,11 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="nav-tabs">
       <button id="tabFeedBtn" type="button" class="tab-btn active">المنشورات</button>
       <button id="tabReelsBtn" type="button" class="tab-btn">الريلز 🎬</button>
     </div>
 
-    <!-- Auth Box -->
     <div id="authCard" class="card hidden">
       <h3 id="authTitle" class="card-title">تسجيل الدخول</h3>
       <div class="row">
@@ -433,7 +450,6 @@
       </div>
     </div>
 
-    <!-- Create Post / Reel Box -->
     <div class="card">
       <div id="guestNameRow" class="row">
         <input id="authorInput" type="text" placeholder="اسمك (اختياري، الافتراضي: زائر)" />
@@ -442,21 +458,25 @@
         <textarea id="postInput" placeholder="بماذا تفكر؟ أو اكتب وصفاً للريل..."></textarea>
       </div>
 
-      <!-- Reel Link Input (Hidden by default unless Reel mode) -->
       <div id="reelUrlRow" class="row hidden">
         <input id="reelUrlInput" type="url" dir="ltr" placeholder="ضع رابط YouTube Shorts أو رابط فيديو mp4 مباشر..." />
       </div>
 
-      <!-- Image Preview -->
       <div id="previewBox" class="preview-box hidden">
         <img id="previewImg" src="" alt="معاينة الصورة" />
         <button id="clearImgBtn" type="button" class="danger clear-img-btn">إزالة</button>
       </div>
 
-      <!-- Video File Preview -->
       <div id="videoPreviewBox" class="preview-box hidden">
         <video id="previewVideo" controls playsinline></video>
         <button id="clearVideoBtn" type="button" class="danger clear-img-btn">إزالة الفيديو</button>
+      </div>
+
+      <div id="uploadProgressWrap" class="upload-progress-wrap hidden">
+        <div id="uploadProgressText" class="time">جاري الرفع: 0%</div>
+        <div class="upload-progress-bar">
+          <div id="uploadProgressFill" class="upload-progress-fill"></div>
+        </div>
       </div>
 
       <div class="post-toolbar">
@@ -467,7 +487,7 @@
           </label>
           <button id="toggleReelComposerBtn" type="button" class="secondary">+ ريل 🎬</button>
           <label id="videoFileLabel" class="file-label secondary hidden">
-            <span>ملف فيديو</span>
+            <span>فيديو (حتى 1GB)</span>
             <input id="videoInput" type="file" accept="video/*" class="hidden" />
           </label>
         </div>
@@ -505,6 +525,13 @@
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 
     const THEME_KEY = 'nabd_theme_mode';
+    const MAX_VIDEO_BYTES = 1024 * 1024 * 1024; // 1 GB (1024 MB)
+
+    const CLOUDINARY_CONFIG = {
+      cloudName: 'dgexvvnc',
+      uploadPreset: 'Nabd_reels'
+    };
+
     const logBox = document.getElementById('logBox');
     const feedEl = document.getElementById('feed');
     const themeBtn = document.getElementById('themeBtn');
@@ -530,7 +557,6 @@
     const clearImgBtn = document.getElementById('clearImgBtn');
     const publishBtn = document.getElementById('publishBtn');
 
-    // Reels elements
     const tabFeedBtn = document.getElementById('tabFeedBtn');
     const tabReelsBtn = document.getElementById('tabReelsBtn');
     const toggleReelComposerBtn = document.getElementById('toggleReelComposerBtn');
@@ -541,6 +567,9 @@
     const videoPreviewBox = document.getElementById('videoPreviewBox');
     const previewVideo = document.getElementById('previewVideo');
     const clearVideoBtn = document.getElementById('clearVideoBtn');
+    const uploadProgressWrap = document.getElementById('uploadProgressWrap');
+    const uploadProgressText = document.getElementById('uploadProgressText');
+    const uploadProgressFill = document.getElementById('uploadProgressFill');
 
     function log(msg) {
       logBox.textContent += '\n' + msg;
@@ -589,8 +618,9 @@
     let isSignup = false;
     let currentPosts = [];
     let pendingImageDataUrl = '';
-    let pendingVideoDataUrl = '';
-    let activeTab = 'feed'; // 'feed' or 'reels'
+    let pendingVideoFile = null;
+    let pendingVideoPreviewUrl = '';
+    let activeTab = 'feed';
     let isReelComposer = false;
 
     function getActorId() {
@@ -748,10 +778,24 @@
     }
 
     function clearVideo() {
-      pendingVideoDataUrl = '';
+      pendingVideoFile = null;
+      if (pendingVideoPreviewUrl) {
+        URL.revokeObjectURL(pendingVideoPreviewUrl);
+        pendingVideoPreviewUrl = '';
+      }
       videoInput.value = '';
       previewVideo.src = '';
       videoPreviewBox.classList.add('hidden');
+      uploadProgressWrap.classList.add('hidden');
+      uploadProgressFill.style.width = '0%';
+      uploadProgressText.textContent = 'جاري الرفع: 0%';
+    }
+
+    function formatSize(bytes) {
+      if (bytes >= 1024 * 1024) {
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+      return Math.round(bytes / 1024) + ' KB';
     }
 
     function compressImage(file, maxWidth = 720, quality = 0.7) {
@@ -810,24 +854,72 @@
         log('اختر ملف فيديو صحيح.');
         return;
       }
-      if (file.size > 700 * 1024) {
-        log('حجم الفيديو كبير على التخزين المباشر (الحد الأقصى 700KB). ارفعه على YouTube أو أي رابط مباشر وضع الرابط في خانة الرابط!');
+      if (file.size > MAX_VIDEO_BYTES) {
+        log(`حجم الفيديو (${formatSize(file.size)}) أكبر من الحد الأقصى المسموح (1 GB).`);
         videoInput.value = '';
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        pendingVideoDataUrl = String(reader.result || '');
-        previewVideo.src = pendingVideoDataUrl;
-        videoPreviewBox.classList.remove('hidden');
-        log('تم تجهيز ملف الفيديو القصير للنشر.');
-      };
-      reader.onerror = () => log('تعذّر قراءة ملف الفيديو.');
-      reader.readAsDataURL(file);
+      if (pendingVideoPreviewUrl) {
+        URL.revokeObjectURL(pendingVideoPreviewUrl);
+      }
+      pendingVideoFile = file;
+      pendingVideoPreviewUrl = URL.createObjectURL(file);
+      previewVideo.src = pendingVideoPreviewUrl;
+      videoPreviewBox.classList.remove('hidden');
+      log(`تم اختيار الفيديو (${formatSize(file.size)}) — الحد الأقصى 1 GB.`);
     });
 
     clearImgBtn.addEventListener('click', clearImage);
     clearVideoBtn.addEventListener('click', clearVideo);
+
+    function uploadVideoToCloudinary(file) {
+      return new Promise((resolve, reject) => {
+        const url = `https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_CONFIG.cloudName)}/video/upload`;
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', url);
+
+        uploadProgressWrap.classList.remove('hidden');
+        uploadProgressFill.style.width = '0%';
+        uploadProgressText.textContent = 'جاري الرفع: 0%';
+
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable) {
+            const pct = Math.min(100, Math.round((evt.loaded / evt.total) * 100));
+            uploadProgressFill.style.width = pct + '%';
+            uploadProgressText.textContent = `جاري الرفع (${formatSize(evt.loaded)} / ${formatSize(evt.total)}): ${pct}%`;
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const res = JSON.parse(xhr.responseText);
+              if (res && res.secure_url) {
+                resolve(res.secure_url);
+              } else {
+                reject(new Error('لم يرجع رابط الفيديو من خدمة الرفع'));
+              }
+            } catch (e) {
+              reject(new Error('خطأ في قراءة استجابة الرفع'));
+            }
+          } else {
+            let details = '';
+            try {
+              const errJson = JSON.parse(xhr.responseText);
+              details = errJson?.error?.message ? ' - ' + errJson.error.message : '';
+            } catch (_) {}
+            reject(new Error('فشل رفع الفيديو (' + xhr.status + ')' + details));
+          }
+        };
+
+        xhr.onerror = () => reject(new Error('خطأ شبكة أثناء رفع الفيديو'));
+        xhr.send(formData);
+      });
+    }
 
     function extractYouTubeEmbed(url) {
       if (!url) return '';
@@ -989,16 +1081,22 @@
       const authorName = getDisplayAuthor();
 
       if (isReelComposer) {
-        const videoUrl = pendingVideoDataUrl || reelUrlInput.value.trim();
-        if (!videoUrl) {
-          log('ضع رابط YouTube Shorts أو رابط فيديو mp4 أو اختر ملف فيديو قصير.');
+        let videoUrl = reelUrlInput.value.trim();
+
+        if (!pendingVideoFile && !videoUrl) {
+          log('اختر ملف فيديو (حتى 1 GB) أو ضع رابط YouTube Shorts أو رابط فيديو مباشر.');
           return;
         }
 
         publishBtn.disabled = true;
-        log('جاري نشر الريل...');
 
         try {
+          if (pendingVideoFile) {
+            log('جاري رفع ملف الفيديو (' + formatSize(pendingVideoFile.size) + ')...');
+            videoUrl = await uploadVideoToCloudinary(pendingVideoFile);
+          }
+
+          log('جاري نشر الريل...');
           const docRef = await addDoc(collection(db, 'posts'), {
             type: 'reel',
             authorName,
@@ -1022,7 +1120,6 @@
         return;
       }
 
-      // Standard post
       const imageUrl = pendingImageDataUrl;
       if (!content && !imageUrl) {
         log('اكتب نصاً أو اختر صورة قبل النشر.');
