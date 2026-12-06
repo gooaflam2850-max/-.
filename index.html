@@ -46,7 +46,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 14px;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -215,7 +215,7 @@
     }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -283,6 +283,7 @@
       transition: width 0.2s;
     }
 
+    /* Standard Feed Post */
     .post {
       background: var(--card);
       border: 1px solid var(--border);
@@ -303,16 +304,6 @@
       font-weight: 700;
       font-size: 14px;
       color: var(--text);
-    }
-
-    .reel-tag {
-      background: #e11d48;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin-right: 6px;
     }
 
     .time {
@@ -337,24 +328,116 @@
       display: block;
     }
 
-    .reel-frame {
-      width: 100%;
-      max-width: 340px;
-      aspect-ratio: 9 / 16;
-      margin: 0 auto 12px auto;
-      border-radius: 16px;
-      overflow: hidden;
+    /* TikTok / Instagram Reels Vertical Deck */
+    .reels-stage {
       background: #000000;
+      border-radius: 18px;
+      overflow: hidden;
       border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
 
-    .reel-frame video,
-    .reel-frame iframe {
+    .reel-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 15.5;
+      max-height: 76vh;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .reel-viewport video,
+    .reel-viewport iframe {
       width: 100%;
       height: 100%;
       border: none;
       object-fit: cover;
       display: block;
+    }
+
+    .reel-top-bar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      left: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .reel-pill {
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+
+    .reel-sound-btn {
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+
+    .reel-overlay-bottom {
+      position: absolute;
+      right: 0;
+      left: 0;
+      bottom: 0;
+      padding: 28px 14px 14px 14px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+      color: #ffffff;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reel-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .reel-author {
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .reel-caption {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #f1f5f9;
+      white-space: pre-line;
+    }
+
+    .reel-side-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .reel-nav-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
     }
 
     .actions-bar {
@@ -622,6 +705,9 @@
     let pendingVideoPreviewUrl = '';
     let activeTab = 'feed';
     let isReelComposer = false;
+    let reelIndex = 0;
+    let reelMuted = true;
+    let touchStartY = 0;
 
     function getActorId() {
       return currentUser ? currentUser.uid : 'guest';
@@ -665,7 +751,7 @@
       tabFeedBtn.classList.add('active');
       tabReelsBtn.classList.remove('active');
       setComposerMode(false);
-      renderPosts(currentPosts);
+      renderView(currentPosts);
     });
 
     tabReelsBtn.addEventListener('click', () => {
@@ -673,7 +759,7 @@
       tabReelsBtn.classList.add('active');
       tabFeedBtn.classList.remove('active');
       setComposerMode(true);
-      renderPosts(currentPosts);
+      renderView(currentPosts);
     });
 
     function syncAuthUI() {
@@ -703,7 +789,7 @@
         modeSignupBtn.classList.add('secondary');
       }
 
-      renderPosts(currentPosts);
+      renderView(currentPosts);
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -927,7 +1013,8 @@
         /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
       );
       if (ytMatch && ytMatch[1]) {
-        return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&playsinline=1`;
+        const muteParam = reelMuted ? '&mute=1' : '&mute=0';
+        return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&playsinline=1&autoplay=1${muteParam}`;
       }
       return '';
     }
@@ -953,52 +1040,165 @@
         .replace(/'/g, '&#39;');
     }
 
-    function renderReelMedia(videoUrl) {
-      if (!videoUrl) return '';
-      const ytEmbed = extractYouTubeEmbed(videoUrl);
-      if (ytEmbed) {
-        return `
-          <div class="reel-frame">
-            <iframe src="${escapeHtml(ytEmbed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-          </div>
-        `;
-      }
+    function renderCommentsSection(item) {
+      const comments = Array.isArray(item.comments) ? item.comments : [];
       return `
-        <div class="reel-frame">
-          <video src="${escapeHtml(videoUrl)}" controls playsinline preload="metadata"></video>
+        <div class="comments-box">
+          ${comments
+            .map(
+              (c) => `
+              <div class="comment-item">
+                <span class="comment-author">${escapeHtml(c.authorName || 'مستخدم')}: </span>
+                <span>${escapeHtml(c.text || '')}</span>
+              </div>
+            `
+            )
+            .join('')}
+
+          <form class="comment-form" data-comment-form="${escapeHtml(item.id)}">
+            <input type="text" name="comment" placeholder="اكتب تعليقاً..." />
+            <button type="submit">إرسال</button>
+          </form>
         </div>
       `;
     }
 
-    function renderPosts(posts) {
-      const filtered = activeTab === 'reels'
-        ? posts.filter((p) => p.type === 'reel' || Boolean(p.videoUrl))
-        : posts;
+    function renderReelsView(reels) {
+      if (!reels.length) {
+        feedEl.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد ريلز بعد. أضف أول ريل الآن!</div>';
+        return;
+      }
 
-      if (!filtered.length) {
-        const emptyText = activeTab === 'reels'
-          ? 'لا توجد ريلز بعد. أضف أول ريل بالضغط على (+ ريل 🎬)!'
-          : 'لا توجد منشورات بعد. اكتب أول منشور!';
-        feedEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">${emptyText}</div>`;
+      if (reelIndex >= reels.length) reelIndex = 0;
+      if (reelIndex < 0) reelIndex = reels.length - 1;
+
+      const currentReel = reels[reelIndex];
+      const actorId = getActorId();
+      const likes = Array.isArray(currentReel.likes) ? currentReel.likes : [];
+      const liked = likes.includes(actorId);
+      const comments = Array.isArray(currentReel.comments) ? currentReel.comments : [];
+      const canDelete = Boolean(currentReel.authorId && currentReel.authorId === actorId);
+      const ytEmbed = extractYouTubeEmbed(currentReel.videoUrl);
+
+      const mediaHtml = ytEmbed
+        ? `<iframe src="${escapeHtml(ytEmbed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+        : `<video id="activeReelVideo" src="${escapeHtml(currentReel.videoUrl)}" autoplay loop playsinline ${reelMuted ? 'muted' : ''}></video>`;
+
+      feedEl.innerHTML = `
+        <div class="reels-stage">
+          <div id="reelViewport" class="reel-viewport">
+            <div class="reel-top-bar">
+              <span class="reel-pill">ريل ${reelIndex + 1} / ${reels.length} • ${formatTime(currentReel.createdAt)}</span>
+              <button id="toggleReelMuteBtn" type="button" class="reel-sound-btn">${reelMuted ? '🔇 صامت' : '🔊 صوت'}</button>
+            </div>
+
+            ${mediaHtml}
+
+            <div class="reel-overlay-bottom">
+              <div class="reel-meta">
+                <div class="reel-author">@${escapeHtml(currentReel.authorName || 'زائر')}</div>
+                ${currentReel.content ? `<div class="reel-caption">${escapeHtml(currentReel.content)}</div>` : ''}
+              </div>
+
+              <div class="reel-side-actions">
+                <button type="button" class="like-btn ${liked ? 'liked' : ''}" data-like="${escapeHtml(currentReel.id)}">
+                  ♥ ${likes.length}
+                </button>
+                <span class="reel-pill">💬 ${comments.length}</span>
+                ${
+                  canDelete
+                    ? `<button type="button" class="danger" data-delete="${escapeHtml(currentReel.id)}">حذف</button>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="reel-nav-strip">
+            <button id="prevReelBtn" type="button" class="secondary" ${reelIndex === 0 ? 'disabled' : ''}>السابق ↑</button>
+            <span class="time">اسحب للأعلى أو الأسفل للتنقل</span>
+            <button id="nextReelBtn" type="button" class="secondary" ${reelIndex === reels.length - 1 ? 'disabled' : ''}>التالي ↓</button>
+          </div>
+        </div>
+
+        <div class="card">
+          ${renderCommentsSection(currentReel)}
+        </div>
+      `;
+
+      const viewport = document.getElementById('reelViewport');
+      if (viewport) {
+        viewport.addEventListener('touchstart', (e) => {
+          touchStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
+
+        viewport.addEventListener('touchend', (e) => {
+          const deltaY = touchStartY - e.changedTouches[0].clientY;
+          if (deltaY > 45 && reelIndex < reels.length - 1) {
+            reelIndex += 1;
+            renderReelsView(reels);
+          } else if (deltaY < -45 && reelIndex > 0) {
+            reelIndex -= 1;
+            renderReelsView(reels);
+          }
+        }, { passive: true });
+      }
+
+      const prevBtn = document.getElementById('prevReelBtn');
+      const nextBtn = document.getElementById('nextReelBtn');
+      const muteBtn = document.getElementById('toggleReelMuteBtn');
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          if (reelIndex > 0) {
+            reelIndex -= 1;
+            renderReelsView(reels);
+          }
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (reelIndex < reels.length - 1) {
+            reelIndex += 1;
+            renderReelsView(reels);
+          }
+        });
+      }
+
+      if (muteBtn) {
+        muteBtn.addEventListener('click', () => {
+          reelMuted = !reelMuted;
+          const vid = document.getElementById('activeReelVideo');
+          if (vid) {
+            vid.muted = reelMuted;
+            vid.play().catch(() => {});
+          }
+          renderReelsView(reels);
+        });
+      }
+    }
+
+    function renderFeedView(posts) {
+      if (!posts.length) {
+        feedEl.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد منشورات بعد. اكتب أول منشور!</div>';
         return;
       }
 
       const actorId = getActorId();
 
-      feedEl.innerHTML = filtered
+      feedEl.innerHTML = posts
         .map((p) => {
           const likes = Array.isArray(p.likes) ? p.likes : [];
           const liked = likes.includes(actorId);
           const comments = Array.isArray(p.comments) ? p.comments : [];
           const canDelete = Boolean(p.authorId && p.authorId === actorId);
-          const isReel = p.type === 'reel' || Boolean(p.videoUrl);
 
           return `
             <article class="post">
               <div class="post-head">
                 <div>
                   <span class="author">${escapeHtml(p.authorName || 'زائر')}</span>
-                  ${isReel ? '<span class="reel-tag">ريل</span>' : ''}
                   <span class="time"> • ${formatTime(p.createdAt)}</span>
                 </div>
                 ${
@@ -1010,10 +1210,8 @@
 
               ${p.content ? `<p class="content">${escapeHtml(p.content)}</p>` : ''}
 
-              ${isReel ? renderReelMedia(p.videoUrl) : ''}
-
               ${
-                !isReel && p.imageUrl
+                p.imageUrl
                   ? `<img class="post-img" src="${escapeHtml(p.imageUrl)}" alt="صورة منشور" onerror="this.style.display='none'" />`
                   : ''
               }
@@ -1025,27 +1223,20 @@
                 <span class="time">${comments.length} تعليق</span>
               </div>
 
-              <div class="comments-box">
-                ${comments
-                  .map(
-                    (c) => `
-                    <div class="comment-item">
-                      <span class="comment-author">${escapeHtml(c.authorName || 'مستخدم')}: </span>
-                      <span>${escapeHtml(c.text || '')}</span>
-                    </div>
-                  `
-                  )
-                  .join('')}
-
-                <form class="comment-form" data-comment-form="${escapeHtml(p.id)}">
-                  <input type="text" name="comment" placeholder="اكتب تعليقاً..." />
-                  <button type="submit">إرسال</button>
-                </form>
-              </div>
+              ${renderCommentsSection(p)}
             </article>
           `;
         })
         .join('');
+    }
+
+    function renderView(posts) {
+      if (activeTab === 'reels') {
+        const reels = posts.filter((p) => p.type === 'reel' || Boolean(p.videoUrl));
+        renderReelsView(reels);
+      } else {
+        renderFeedView(posts);
+      }
     }
 
     const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
@@ -1069,7 +1260,7 @@
           });
         });
         currentPosts = list;
-        renderPosts(currentPosts);
+        renderView(currentPosts);
       },
       (err) => {
         log('خطأ في قراءة المنشورات: ' + (err?.message || err));
@@ -1111,6 +1302,7 @@
           postInput.value = '';
           reelUrlInput.value = '';
           clearVideo();
+          reelIndex = 0;
           log('تم نشر الريل بنجاح! ID: ' + docRef.id);
         } catch (err) {
           log('فشل نشر الريل: ' + (err?.message || err));
