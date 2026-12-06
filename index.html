@@ -11,10 +11,11 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --input-bg: #f8fafc;
+      --input: #f8fafc;
       --primary: #1877f2;
       --primary-hover: #166fe5;
-      --soft: #e2e8f0;
+      --soft-btn: #e2e8f0;
+      --soft-text: #0f172a;
       --danger-bg: #fee2e2;
       --danger-text: #b91c1c;
       --log-bg: #0f172a;
@@ -27,10 +28,11 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #1e293b;
-      --input-bg: #1e293b;
+      --input: #1e293b;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
-      --soft: #1e293b;
+      --soft-btn: #1e293b;
+      --soft-text: #f8fafc;
       --danger-bg: #450a0a;
       --danger-text: #fca5a5;
       --log-bg: #090d16;
@@ -44,7 +46,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 14px;
+      padding: 16px;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -57,21 +59,18 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      position: sticky;
-      top: 10px;
-      z-index: 20;
+      gap: 10px;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
     }
 
@@ -82,56 +81,18 @@
     }
 
     .badge {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .net-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: #dcfce7;
-      color: #166534;
-      white-space: nowrap;
-    }
-
-    .net-pill.offline {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
     .header-actions {
       display: flex;
-      gap: 6px;
       align-items: center;
-      flex-shrink: 0;
-    }
-
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .tab-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
+      flex-shrink: 0;
     }
 
     .card {
@@ -139,7 +100,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .card-title {
@@ -161,21 +122,26 @@
       padding: 10px 12px;
       font-size: 14px;
       font-family: inherit;
-      background: var(--input-bg);
+      background: var(--input);
       color: var(--text);
+    }
+
+    input:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
     }
 
     textarea {
       resize: vertical;
-      min-height: 72px;
+      min-height: 76px;
     }
 
-    button, .file-btn {
+    button, .file-label {
       background: var(--primary);
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 9px 15px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -186,13 +152,17 @@
       gap: 6px;
     }
 
-    button:hover, .file-btn:hover {
+    button:hover, .file-label:hover {
       background: var(--primary-hover);
     }
 
-    button.secondary, .file-btn.secondary {
-      background: var(--soft);
-      color: var(--text);
+    button.secondary, .file-label.secondary {
+      background: var(--soft-btn);
+      color: var(--soft-text);
+    }
+
+    button.secondary:hover, .file-label.secondary:hover {
+      opacity: 0.9;
     }
 
     button.danger {
@@ -203,9 +173,8 @@
     }
 
     button.like-btn {
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: var(--soft-btn);
+      color: var(--soft-text);
       padding: 7px 12px;
       font-size: 12px;
     }
@@ -213,7 +182,6 @@
     button.like-btn.liked {
       background: var(--danger-bg);
       color: var(--danger-text);
-      border-color: transparent;
     }
 
     button:disabled {
@@ -238,21 +206,20 @@
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
+      background: var(--input);
     }
 
     .preview-box img {
       width: 100%;
-      max-height: 260px;
+      max-height: 280px;
       object-fit: cover;
       display: block;
     }
 
-    .remove-img-btn {
+    .clear-img-btn {
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(15, 23, 42, 0.8);
-      color: #fff;
       padding: 5px 10px;
       font-size: 11px;
     }
@@ -276,6 +243,7 @@
     .author {
       font-weight: 700;
       font-size: 14px;
+      color: var(--text);
     }
 
     .time {
@@ -296,8 +264,8 @@
       object-fit: cover;
       border-radius: 12px;
       margin-bottom: 10px;
+      background: var(--input);
       display: block;
-      background: var(--input-bg);
     }
 
     .actions-bar {
@@ -315,7 +283,7 @@
     }
 
     .comment-item {
-      background: var(--input-bg);
+      background: var(--input);
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 12px;
@@ -324,6 +292,7 @@
 
     .comment-author {
       font-weight: 700;
+      color: var(--text);
     }
 
     .comment-form {
@@ -342,59 +311,12 @@
       font-size: 12px;
     }
 
-    .chat-list {
-      max-height: 380px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .chat-msg {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .chat-msg.mine {
-      border-color: var(--primary);
-    }
-
-    .chat-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .chat-sender {
-      font-weight: 700;
-      color: var(--text);
-      font-size: 12px;
-    }
-
-    .chat-text {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.55;
-      white-space: pre-line;
-    }
-
-    .chat-form {
-      display: flex;
-      gap: 8px;
-    }
-
     .log-box {
       background: var(--log-bg);
       color: var(--log-text);
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 11px;
+      font-size: 12px;
       white-space: pre-wrap;
       margin-top: 14px;
     }
@@ -402,27 +324,19 @@
 </head>
 <body>
   <div class="container">
-    <header class="header">
+    <div class="header">
       <div class="header-left">
         <span class="brand">نبض</span>
         <span id="userBadge" class="badge">وضع الزائر</span>
-        <span id="netBadge" class="net-pill">متصل</span>
       </div>
-
       <div class="header-actions">
         <button id="themeBtn" type="button" class="secondary">ليلي</button>
-        <button id="authToggleBtn" type="button">دخول</button>
+        <button id="authToggleBtn" type="button">دخول / حساب</button>
       </div>
-    </header>
-
-    <!-- Navigation Tabs -->
-    <nav class="nav-tabs">
-      <button id="tabPostsBtn" type="button" class="tab-btn active">المنشورات</button>
-      <button id="tabChatBtn" type="button" class="tab-btn">الدردشة</button>
-    </nav>
+    </div>
 
     <!-- Auth Box -->
-    <section id="authCard" class="card hidden">
+    <div id="authCard" class="card hidden">
       <h3 id="authTitle" class="card-title">تسجيل الدخول</h3>
       <div class="row">
         <button id="modeLoginBtn" type="button">دخول</button>
@@ -441,57 +355,40 @@
         <button id="closeAuthBtn" type="button" class="secondary">إغلاق</button>
         <button id="submitAuthBtn" type="button">دخول</button>
       </div>
-    </section>
-
-    <!-- Guest Name Input (shared) -->
-    <div id="guestNameCard" class="card" style="padding:10px 14px;">
-      <input id="authorInput" type="text" placeholder="اسمك (اختياري، الافتراضي: زائر)" />
     </div>
 
-    <!-- Posts Section -->
-    <div id="postsSection">
-      <section class="card">
-        <div class="row">
-          <textarea id="postInput" placeholder="بماذا تفكر؟"></textarea>
-        </div>
+    <!-- Create Post Box -->
+    <div class="card">
+      <div id="guestNameRow" class="row">
+        <input id="authorInput" type="text" placeholder="اسمك (اختياري، الافتراضي: زائر)" />
+      </div>
+      <div class="row">
+        <textarea id="postInput" placeholder="بماذا تفكر؟"></textarea>
+      </div>
 
-        <div id="previewBox" class="preview-box hidden">
-          <img id="previewImg" src="" alt="معاينة الصورة" />
-          <button id="removeImgBtn" type="button" class="remove-img-btn">إزالة</button>
-        </div>
+      <div id="previewBox" class="preview-box hidden">
+        <img id="previewImg" src="" alt="معاينة الصورة" />
+        <button id="clearImgBtn" type="button" class="danger clear-img-btn">إزالة الصورة</button>
+      </div>
 
-        <div class="post-toolbar">
-          <label class="file-btn secondary">
-            <span>صورة</span>
-            <input id="imageInput" type="file" accept="image/*" class="hidden" />
-          </label>
-          <button id="publishBtn" type="button">نشر</button>
-        </div>
-      </section>
-
-      <main id="feed">جاري تحميل المنشورات...</main>
+      <div class="post-toolbar">
+        <label class="file-label secondary">
+          <span>صورة</span>
+          <input id="imageInput" type="file" accept="image/*" class="hidden" />
+        </label>
+        <button id="publishBtn" type="button">نشر</button>
+      </div>
     </div>
 
-    <!-- Chat Section -->
-    <section id="chatSection" class="card hidden">
-      <h3 class="card-title">دردشة نبض العامة</h3>
-      <div id="chatList" class="chat-list">جاري تحميل الرسائل...</div>
-      <form id="chatForm" class="chat-form">
-        <input id="chatInput" type="text" placeholder="اكتب رسالتك..." />
-        <button id="sendChatBtn" type="submit">إرسال</button>
-      </form>
-    </section>
+    <div id="feed">جاري تحميل المنشورات...</div>
 
-    <!-- Diagnostic Log -->
     <pre id="logBox" class="log-box">سجل الحالة جاهز...</pre>
   </div>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import {
-      initializeFirestore,
-      persistentLocalCache,
-      persistentMultipleTabManager,
+      getFirestore,
       collection,
       doc,
       addDoc,
@@ -500,7 +397,6 @@
       onSnapshot,
       query,
       orderBy,
-      limit,
       arrayUnion,
       arrayRemove
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
@@ -513,25 +409,11 @@
       updateProfile
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 
-    const STORAGE = {
-      THEME: 'nabd_theme_v1',
-      CACHE_POSTS: 'nabd_posts_cache_v1',
-      CACHE_CHAT: 'nabd_chat_cache_v1'
-    };
-
+    const THEME_KEY = 'nabd_theme_mode';
     const logBox = document.getElementById('logBox');
     const feedEl = document.getElementById('feed');
-    const chatListEl = document.getElementById('chatList');
-    const chatForm = document.getElementById('chatForm');
-    const chatInput = document.getElementById('chatInput');
-    const sendChatBtn = document.getElementById('sendChatBtn');
-    const tabPostsBtn = document.getElementById('tabPostsBtn');
-    const tabChatBtn = document.getElementById('tabChatBtn');
-    const postsSection = document.getElementById('postsSection');
-    const chatSection = document.getElementById('chatSection');
-    const userBadge = document.getElementById('userBadge');
-    const netBadge = document.getElementById('netBadge');
     const themeBtn = document.getElementById('themeBtn');
+    const userBadge = document.getElementById('userBadge');
     const authToggleBtn = document.getElementById('authToggleBtn');
     const authCard = document.getElementById('authCard');
     const authTitle = document.getElementById('authTitle');
@@ -543,13 +425,13 @@
     const passwordInput = document.getElementById('passwordInput');
     const submitAuthBtn = document.getElementById('submitAuthBtn');
     const closeAuthBtn = document.getElementById('closeAuthBtn');
-    const guestNameCard = document.getElementById('guestNameCard');
+    const guestNameRow = document.getElementById('guestNameRow');
     const authorInput = document.getElementById('authorInput');
     const postInput = document.getElementById('postInput');
     const imageInput = document.getElementById('imageInput');
     const previewBox = document.getElementById('previewBox');
     const previewImg = document.getElementById('previewImg');
-    const removeImgBtn = document.getElementById('removeImgBtn');
+    const clearImgBtn = document.getElementById('clearImgBtn');
     const publishBtn = document.getElementById('publishBtn');
 
     function log(msg) {
@@ -564,6 +446,24 @@
       log('خطأ غير معالج: ' + (e.reason?.message || e.reason));
     });
 
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark', isDark);
+      themeBtn.textContent = isDark ? 'نهاري' : 'ليلي';
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch (_) {}
+    }
+
+    try {
+      applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+    } catch (_) {
+      applyTheme(false);
+    }
+
+    themeBtn.addEventListener('click', () => {
+      applyTheme(!document.body.classList.contains('dark'));
+    });
+
     const firebaseConfig = {
       apiKey: 'AIzaSyAi2IKMVcXF2cvbDOEesbtbyH94InhcNaI',
       authDomain: 'ygguhggy6.firebaseapp.com',
@@ -574,79 +474,13 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = initializeFirestore(app, {
-      localCache: persistentLocalCache({
-        tabManager: persistentMultipleTabManager()
-      })
-    });
+    const db = getFirestore(app);
     const auth = getAuth(app);
 
     let currentUser = null;
     let isSignup = false;
-    let currentPosts = loadCache(STORAGE.CACHE_POSTS);
-    let currentMessages = loadCache(STORAGE.CACHE_CHAT);
-    let pendingImageData = '';
-
-    function loadCache(key) {
-      try {
-        const raw = localStorage.getItem(key);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCache(key, list) {
-      try {
-        localStorage.setItem(key, JSON.stringify(list.slice(0, 50)));
-      } catch {
-        // ignore quota errors
-      }
-    }
-
-    function switchTab(tab) {
-      const isChat = tab === 'chat';
-      tabPostsBtn.classList.toggle('active', !isChat);
-      tabChatBtn.classList.toggle('active', isChat);
-      postsSection.classList.toggle('hidden', isChat);
-      chatSection.classList.toggle('hidden', !isChat);
-      if (isChat) {
-        chatListEl.scrollTop = chatListEl.scrollHeight;
-      }
-    }
-
-    tabPostsBtn.addEventListener('click', () => switchTab('posts'));
-    tabChatBtn.addEventListener('click', () => switchTab('chat'));
-
-    function syncNetBadge() {
-      const online = navigator.onLine;
-      netBadge.textContent = online ? 'متصل' : 'أوفلاين';
-      netBadge.classList.toggle('offline', !online);
-    }
-
-    window.addEventListener('online', () => {
-      syncNetBadge();
-      log('عاد الاتصال بالإنترنت؛ جاري مزامنة البيانات...');
-    });
-
-    window.addEventListener('offline', () => {
-      syncNetBadge();
-      log('الوضع الأوفلاين نشط؛ التغييرات تُحفظ محلياً وتُزامن عند عودة النت.');
-    });
-
-    function initTheme() {
-      const saved = localStorage.getItem(STORAGE.THEME);
-      const isDark = saved === 'dark';
-      document.body.classList.toggle('dark', isDark);
-      themeBtn.textContent = isDark ? 'نهاري' : 'ليلي';
-    }
-
-    themeBtn.addEventListener('click', () => {
-      const isDark = document.body.classList.toggle('dark');
-      localStorage.setItem(STORAGE.THEME, isDark ? 'dark' : 'light');
-      themeBtn.textContent = isDark ? 'نهاري' : 'ليلي';
-    });
+    let currentPosts = [];
+    let pendingImageDataUrl = '';
 
     function getActorId() {
       return currentUser ? currentUser.uid : 'guest';
@@ -661,14 +495,15 @@
 
     function syncAuthUI() {
       if (currentUser) {
-        userBadge.textContent = currentUser.displayName || currentUser.email || 'مستخدم';
+        const name = currentUser.displayName || currentUser.email || 'مستخدم';
+        userBadge.textContent = name;
         authToggleBtn.textContent = 'خروج';
         authCard.classList.add('hidden');
-        guestNameCard.classList.add('hidden');
+        guestNameRow.classList.add('hidden');
       } else {
         userBadge.textContent = 'وضع الزائر';
-        authToggleBtn.textContent = 'دخول';
-        guestNameCard.classList.remove('hidden');
+        authToggleBtn.textContent = 'دخول / حساب';
+        guestNameRow.classList.remove('hidden');
       }
 
       if (isSignup) {
@@ -686,7 +521,6 @@
       }
 
       renderPosts(currentPosts);
-      renderMessages(currentMessages);
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -700,16 +534,26 @@
           await signOut(auth);
           log('تم تسجيل الخروج.');
         } catch (err) {
-          log('خطأ الخروج: ' + (err?.message || err));
+          log('خطأ تسجيل الخروج: ' + (err?.message || err));
         }
       } else {
         authCard.classList.toggle('hidden');
       }
     });
 
-    closeAuthBtn.addEventListener('click', () => authCard.classList.add('hidden'));
-    modeLoginBtn.addEventListener('click', () => { isSignup = false; syncAuthUI(); });
-    modeSignupBtn.addEventListener('click', () => { isSignup = true; syncAuthUI(); });
+    closeAuthBtn.addEventListener('click', () => {
+      authCard.classList.add('hidden');
+    });
+
+    modeLoginBtn.addEventListener('click', () => {
+      isSignup = false;
+      syncAuthUI();
+    });
+
+    modeSignupBtn.addEventListener('click', () => {
+      isSignup = true;
+      syncAuthUI();
+    });
 
     submitAuthBtn.addEventListener('click', async () => {
       const email = emailInput.value.trim();
@@ -728,10 +572,10 @@
           await updateProfile(cred.user, { displayName });
           currentUser = auth.currentUser;
           syncAuthUI();
-          log('تم إنشاء الحساب: ' + displayName);
+          log('تم إنشاء الحساب باسم: ' + displayName);
         } else {
           await signInWithEmailAndPassword(auth, email, password);
-          log('تم تسجيل الدخول.');
+          log('تم تسجيل الدخول بنجاح.');
         }
         emailInput.value = '';
         passwordInput.value = '';
@@ -743,10 +587,17 @@
       }
     });
 
-    function compressImage(file, maxWidth = 720, quality = 0.68) {
+    function clearImage() {
+      pendingImageDataUrl = '';
+      imageInput.value = '';
+      previewImg.src = '';
+      previewBox.classList.add('hidden');
+    }
+
+    function compressImage(file, maxWidth = 720, quality = 0.7) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith('image/')) {
-          reject(new Error('اختر ملف صورة صالح'));
+          reject(new Error('اختر ملف صورة صحيح'));
           return;
         }
         const reader = new FileReader();
@@ -766,11 +617,11 @@
             canvas.height = Math.max(1, h);
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            let out = canvas.toDataURL('image/jpeg', quality);
-            if (out.length > 450 * 1024) {
-              out = canvas.toDataURL('image/jpeg', 0.45);
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            if (dataUrl.length > 500 * 1024) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.48);
             }
-            resolve(out);
+            resolve(dataUrl);
           };
           img.src = String(reader.result || '');
         };
@@ -778,27 +629,21 @@
       });
     }
 
-    function clearImage() {
-      pendingImageData = '';
-      imageInput.value = '';
-      previewImg.src = '';
-      previewBox.classList.add('hidden');
-    }
-
     imageInput.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        pendingImageData = await compressImage(file);
-        previewImg.src = pendingImageData;
+        pendingImageDataUrl = await compressImage(file);
+        previewImg.src = pendingImageDataUrl;
         previewBox.classList.remove('hidden');
+        log('تم تجهيز الصورة للنشر.');
       } catch (err) {
-        log('خطأ الصورة: ' + (err?.message || err));
         clearImage();
+        log('خطأ الصورة: ' + (err?.message || err));
       }
     });
 
-    removeImgBtn.addEventListener('click', clearImage);
+    clearImgBtn.addEventListener('click', clearImage);
 
     function formatTime(ts) {
       const millis = typeof ts === 'number' ? ts : Date.now();
@@ -854,7 +699,7 @@
 
               ${
                 p.imageUrl
-                  ? `<img src="${escapeHtml(p.imageUrl)}" alt="صورة منشور" class="post-img" onerror="this.style.display='none'" />`
+                  ? `<img class="post-img" src="${escapeHtml(p.imageUrl)}" alt="صورة منشور" onerror="this.style.display='none'" />`
                   : ''
               }
 
@@ -888,35 +733,9 @@
         .join('');
     }
 
-    function renderMessages(messages) {
-      if (!messages.length) {
-        chatListEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">لا توجد رسائل بعد. ابدأ الدردشة!</div>';
-        return;
-      }
-
-      const actorId = getActorId();
-      chatListEl.innerHTML = messages
-        .map((m) => {
-          const mine = Boolean(m.senderId && m.senderId === actorId && actorId !== 'guest');
-          return `
-            <div class="chat-msg ${mine ? 'mine' : ''}">
-              <div class="chat-meta">
-                <span class="chat-sender">${escapeHtml(m.senderName || 'زائر')}</span>
-                <span>${formatTime(m.createdAt)}</span>
-              </div>
-              <p class="chat-text">${escapeHtml(m.text || '')}</p>
-            </div>
-          `;
-        })
-        .join('');
-
-      chatListEl.scrollTop = chatListEl.scrollHeight;
-    }
-
-    const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
     onSnapshot(
-      postsQuery,
-      { includeMetadataChanges: true },
+      q,
       (snap) => {
         const list = [];
         snap.forEach((docSnap) => {
@@ -933,91 +752,43 @@
           });
         });
         currentPosts = list;
-        saveCache(STORAGE.CACHE_POSTS, list);
         renderPosts(currentPosts);
       },
       (err) => {
-        log('تنبيه قراءة المنشورات: ' + (err?.message || err));
-        renderPosts(currentPosts);
-      }
-    );
-
-    const chatQuery = query(collection(db, 'messages'), orderBy('createdAt', 'asc'), limit(80));
-    onSnapshot(
-      chatQuery,
-      { includeMetadataChanges: true },
-      (snap) => {
-        const msgs = [];
-        snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          msgs.push({
-            id: docSnap.id,
-            senderName: d.senderName || 'زائر',
-            senderId: d.senderId || '',
-            text: d.text || '',
-            createdAt: typeof d.createdAt === 'number' ? d.createdAt : Date.now()
-          });
-        });
-        currentMessages = msgs;
-        saveCache(STORAGE.CACHE_CHAT, msgs);
-        renderMessages(currentMessages);
-      },
-      (err) => {
-        log('تنبيه قراءة الدردشة: ' + (err?.message || err));
-        renderMessages(currentMessages);
+        log('خطأ في قراءة المنشورات: ' + (err?.message || err));
       }
     );
 
     publishBtn.addEventListener('click', async () => {
       const content = postInput.value.trim();
+      const imageUrl = pendingImageDataUrl;
       const authorName = getDisplayAuthor();
 
-      if (!content && !pendingImageData) {
+      if (!content && !imageUrl) {
         log('اكتب نصاً أو اختر صورة قبل النشر.');
         return;
       }
 
       publishBtn.disabled = true;
-      const payload = {
-        authorName,
-        authorId: getActorId(),
-        content,
-        imageUrl: pendingImageData || '',
-        createdAt: Date.now(),
-        likes: [],
-        comments: []
-      };
+      log('جاري نشر المنشور...');
 
       try {
-        const docRef = await addDoc(collection(db, 'posts'), payload);
+        const docRef = await addDoc(collection(db, 'posts'), {
+          authorName,
+          authorId: getActorId(),
+          content,
+          imageUrl,
+          createdAt: Date.now(),
+          likes: [],
+          comments: []
+        });
         postInput.value = '';
         clearImage();
-        log(navigator.onLine ? 'تم النشر (' + docRef.id + ').' : 'تم حفظ المنشور محلياً وسيُزامن عند عودة النت.');
+        log('تم النشر بنجاح! ID: ' + docRef.id);
       } catch (err) {
-        log('خطأ النشر: ' + (err?.message || err));
+        log('فشل النشر: ' + (err?.message || err));
       } finally {
         publishBtn.disabled = false;
-      }
-    });
-
-    chatForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const text = chatInput.value.trim();
-      if (!text) return;
-
-      sendChatBtn.disabled = true;
-      try {
-        await addDoc(collection(db, 'messages'), {
-          senderName: getDisplayAuthor(),
-          senderId: getActorId(),
-          text,
-          createdAt: Date.now()
-        });
-        chatInput.value = '';
-      } catch (err) {
-        log('خطأ إرسال الرسالة: ' + (err?.message || err));
-      } finally {
-        sendChatBtn.disabled = false;
       }
     });
 
@@ -1077,11 +848,7 @@
       }
     });
 
-    initTheme();
-    syncNetBadge();
     syncAuthUI();
-    renderPosts(currentPosts);
-    renderMessages(currentMessages);
   </script>
 </body>
 </html>
