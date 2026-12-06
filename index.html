@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نبض</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1877f2" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -289,7 +291,6 @@
       transition: width 0.2s;
     }
 
-    /* Standard Feed Post */
     .post {
       background: var(--card);
       border: 1px solid var(--border);
@@ -334,7 +335,6 @@
       display: block;
     }
 
-    /* Dedicated Full-Screen Vertical Reels Scroll Page */
     .reels-screen {
       position: fixed;
       inset: 0;
@@ -622,7 +622,6 @@
     <pre id="logBox" class="log-box">سجل الحالة جاهز...</pre>
   </div>
 
-  <!-- صفحة الريلز الخاصة بالسكرول فقط -->
   <section id="reelsPage" class="reels-screen hidden" aria-label="صفحة الريلز">
     <div class="reels-topbar">
       <div class="reels-topbar-group">
@@ -670,7 +669,7 @@
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 
     const THEME_KEY = 'nabd_theme_mode';
-    const MAX_VIDEO_BYTES = 1024 * 1024 * 1024; // 1 GB (1024 MB)
+    const MAX_VIDEO_BYTES = 1024 * 1024 * 1024;
 
     const CLOUDINARY_CONFIG = {
       cloudName: 'dgzcvymc',
