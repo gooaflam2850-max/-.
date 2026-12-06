@@ -50,6 +50,12 @@
       transition: background 0.2s, color 0.2s;
     }
 
+    body.reels-page-mode {
+      padding: 0;
+      background: #000000;
+      overflow: hidden;
+    }
+
     .container {
       max-width: 580px;
       margin: 0 auto;
@@ -283,6 +289,7 @@
       transition: width 0.2s;
     }
 
+    /* Standard Feed Post */
     .post {
       background: var(--card);
       border: 1px solid var(--border);
@@ -327,115 +334,149 @@
       display: block;
     }
 
-    .reels-stage {
+    /* Dedicated Full-Screen Vertical Reels Scroll Page */
+    .reels-screen {
+      position: fixed;
+      inset: 0;
       background: #000000;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+      color: #ffffff;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
     }
 
-    .reel-viewport {
+    .reels-topbar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .reels-topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .glass-btn {
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+    }
+
+    .reels-scroll-container {
+      width: 100%;
+      height: 100dvh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .reel-slide {
       position: relative;
       width: 100%;
-      aspect-ratio: 9 / 15.5;
-      max-height: 76vh;
+      height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
       background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
     }
 
-    .reel-viewport video,
-    .reel-viewport iframe {
+    .reel-slide video,
+    .reel-slide iframe {
       width: 100%;
       height: 100%;
+      max-width: 520px;
       border: none;
       object-fit: cover;
       display: block;
     }
 
-    .reel-top-bar {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      left: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      z-index: 4;
-      pointer-events: none;
-    }
-
-    .reel-pill {
-      background: rgba(15, 23, 42, 0.72);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 5px 10px;
-      border-radius: 999px;
-      backdrop-filter: blur(6px);
-      pointer-events: auto;
-    }
-
-    .reel-sound-btn {
-      background: rgba(15, 23, 42, 0.72);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
-      backdrop-filter: blur(6px);
-      pointer-events: auto;
-    }
-
-    .reel-overlay-bottom {
+    .reel-slide-overlay {
       position: absolute;
       right: 0;
       left: 0;
       bottom: 0;
-      padding: 28px 14px 14px 14px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
-      color: #ffffff;
-      z-index: 3;
+      padding: 48px 16px 20px 16px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      z-index: 55;
+      pointer-events: none;
     }
 
-    .reel-meta {
-      min-width: 0;
+    .reel-slide-info {
       flex: 1;
+      min-width: 0;
+      pointer-events: auto;
     }
 
-    .reel-author {
+    .reel-slide-author {
       font-weight: 800;
-      font-size: 14px;
+      font-size: 15px;
       margin-bottom: 4px;
     }
 
-    .reel-caption {
+    .reel-slide-caption {
       font-size: 13px;
       line-height: 1.5;
       color: #f1f5f9;
       white-space: pre-line;
+      max-height: 90px;
+      overflow-y: auto;
     }
 
-    .reel-side-actions {
+    .reel-slide-actions {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-shrink: 0;
+      pointer-events: auto;
     }
 
-    .reel-nav-strip {
+    .comments-drawer {
+      position: fixed;
+      right: 0;
+      left: 0;
+      bottom: 0;
+      max-height: 62dvh;
+      background: var(--card);
+      color: var(--text);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      border-top: 1px solid var(--border);
+      padding: 14px;
+      z-index: 70;
+      overflow-y: auto;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .drawer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      background: var(--card);
-      border-top: 1px solid var(--border);
+      margin-bottom: 10px;
     }
 
     .actions-bar {
@@ -493,7 +534,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <div id="mainShell" class="container">
     <div class="header">
       <div class="header-left">
         <span class="brand">نبض</span>
@@ -581,6 +622,29 @@
     <pre id="logBox" class="log-box">سجل الحالة جاهز...</pre>
   </div>
 
+  <!-- صفحة الريلز الخاصة بالسكرول فقط -->
+  <section id="reelsPage" class="reels-screen hidden" aria-label="صفحة الريلز">
+    <div class="reels-topbar">
+      <div class="reels-topbar-group">
+        <button id="backToFeedBtn" type="button" class="glass-btn">→ المنشورات</button>
+        <span id="reelsCountBadge" class="glass-btn">الريلز 🎬</span>
+      </div>
+      <div class="reels-topbar-group">
+        <button id="reelsSoundToggleBtn" type="button" class="glass-btn">🔇 صامت</button>
+      </div>
+    </div>
+
+    <div id="reelsScrollContainer" class="reels-scroll-container"></div>
+
+    <div id="reelCommentsDrawer" class="comments-drawer hidden">
+      <div class="drawer-head">
+        <strong>التعليقات</strong>
+        <button id="closeDrawerBtn" type="button" class="secondary" style="padding:5px 10px;font-size:12px;">إغلاق</button>
+      </div>
+      <div id="drawerCommentsBody"></div>
+    </div>
+  </section>
+
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import {
@@ -612,6 +676,16 @@
       cloudName: 'dgzcvymc',
       uploadPreset: 'nabd_reels'
     };
+
+    const mainShell = document.getElementById('mainShell');
+    const reelsPage = document.getElementById('reelsPage');
+    const reelsScrollContainer = document.getElementById('reelsScrollContainer');
+    const backToFeedBtn = document.getElementById('backToFeedBtn');
+    const reelsCountBadge = document.getElementById('reelsCountBadge');
+    const reelsSoundToggleBtn = document.getElementById('reelsSoundToggleBtn');
+    const reelCommentsDrawer = document.getElementById('reelCommentsDrawer');
+    const drawerCommentsBody = document.getElementById('drawerCommentsBody');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
 
     const logBox = document.getElementById('logBox');
     const feedEl = document.getElementById('feed');
@@ -701,11 +775,11 @@
     let pendingImageDataUrl = '';
     let pendingVideoFile = null;
     let pendingVideoPreviewUrl = '';
-    let activeTab = 'feed';
+    let onReelsPage = false;
     let isReelComposer = false;
-    let reelIndex = 0;
     let reelMuted = true;
-    let touchStartY = 0;
+    let activeDrawerReelId = '';
+    let renderedReelIdsKey = '';
 
     function getActorId() {
       return currentUser ? currentUser.uid : 'guest';
@@ -744,20 +818,36 @@
       setComposerMode(!isReelComposer);
     });
 
-    tabFeedBtn.addEventListener('click', () => {
-      activeTab = 'feed';
-      tabFeedBtn.classList.add('active');
-      tabReelsBtn.classList.remove('active');
-      setComposerMode(false);
-      renderView(currentPosts);
-    });
-
-    tabReelsBtn.addEventListener('click', () => {
-      activeTab = 'reels';
+    function enterReelsPage() {
+      onReelsPage = true;
       tabReelsBtn.classList.add('active');
       tabFeedBtn.classList.remove('active');
-      setComposerMode(true);
-      renderView(currentPosts);
+      mainShell.classList.add('hidden');
+      reelsPage.classList.remove('hidden');
+      document.body.classList.add('reels-page-mode');
+      renderReelsScrollPage(getReelsList(), true);
+    }
+
+    function exitReelsPage() {
+      onReelsPage = false;
+      activeDrawerReelId = '';
+      reelCommentsDrawer.classList.add('hidden');
+      reelsPage.classList.add('hidden');
+      mainShell.classList.remove('hidden');
+      document.body.classList.remove('reels-page-mode');
+      tabFeedBtn.classList.add('active');
+      tabReelsBtn.classList.remove('active');
+      reelsScrollContainer.querySelectorAll('video').forEach((v) => v.pause());
+      renderFeedView(currentPosts);
+    }
+
+    tabFeedBtn.addEventListener('click', exitReelsPage);
+    backToFeedBtn.addEventListener('click', exitReelsPage);
+    tabReelsBtn.addEventListener('click', enterReelsPage);
+
+    closeDrawerBtn.addEventListener('click', () => {
+      activeDrawerReelId = '';
+      reelCommentsDrawer.classList.add('hidden');
     });
 
     function syncAuthUI() {
@@ -787,7 +877,11 @@
         modeSignupBtn.classList.add('secondary');
       }
 
-      renderView(currentPosts);
+      if (onReelsPage) {
+        renderReelsScrollPage(getReelsList(), false);
+      } else {
+        renderFeedView(currentPosts);
+      }
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -1038,6 +1132,10 @@
         .replace(/'/g, '&#39;');
     }
 
+    function getReelsList() {
+      return currentPosts.filter((p) => p.type === 'reel' || Boolean(p.videoUrl));
+    }
+
     function renderCommentsSection(item) {
       const comments = Array.isArray(item.comments) ? item.comments : [];
       return `
@@ -1061,119 +1159,141 @@
       `;
     }
 
-    function renderReelsView(reels) {
+    function openReelCommentsDrawer(reelId) {
+      const reel = currentPosts.find((item) => item.id === reelId);
+      if (!reel) return;
+      activeDrawerReelId = reelId;
+      drawerCommentsBody.innerHTML = renderCommentsSection(reel);
+      reelCommentsDrawer.classList.remove('hidden');
+    }
+
+    function syncActiveReelVideoPlayback() {
+      const slides = reelsScrollContainer.querySelectorAll('.reel-slide');
+      const containerRect = reelsScrollContainer.getBoundingClientRect();
+
+      slides.forEach((slide) => {
+        const rect = slide.getBoundingClientRect();
+        const isCentered =
+          rect.top <= containerRect.top + rect.height * 0.35 &&
+          rect.bottom >= containerRect.top + rect.height * 0.65;
+
+        const video = slide.querySelector('video');
+        if (video) {
+          video.muted = reelMuted;
+          if (isCentered && onReelsPage) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      });
+    }
+
+    reelsScrollContainer.addEventListener('scroll', () => {
+      syncActiveReelVideoPlayback();
+    }, { passive: true });
+
+    reelsSoundToggleBtn.addEventListener('click', () => {
+      reelMuted = !reelMuted;
+      reelsSoundToggleBtn.textContent = reelMuted ? '🔇 صامت' : '🔊 صوت';
+      reelsScrollContainer.querySelectorAll('video').forEach((v) => {
+        v.muted = reelMuted;
+      });
+      syncActiveReelVideoPlayback();
+    });
+
+    function renderReelsScrollPage(reels, forceRebuild = false) {
+      reelsCountBadge.textContent = `الريلز 🎬 (${reels.length})`;
+      reelsSoundToggleBtn.textContent = reelMuted ? '🔇 صامت' : '🔊 صوت';
+
       if (!reels.length) {
-        feedEl.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد ريلز بعد. أضف أول ريل الآن!</div>';
+        renderedReelIdsKey = '';
+        reelsScrollContainer.innerHTML = `
+          <div class="reel-slide" style="flex-direction:column;gap:12px;padding:24px;text-align:center;">
+            <div>لا توجد ريلز متاحة حالياً.</div>
+            <button id="emptyBackBtn" type="button">العودة للمنشورات</button>
+          </div>
+        `;
+        const btn = document.getElementById('emptyBackBtn');
+        if (btn) btn.addEventListener('click', exitReelsPage);
         return;
       }
 
-      if (reelIndex >= reels.length) reelIndex = 0;
-      if (reelIndex < 0) reelIndex = reels.length - 1;
-
-      const currentReel = reels[reelIndex];
+      const nextKey = reels.map((r) => r.id).join(',');
       const actorId = getActorId();
-      const likes = Array.isArray(currentReel.likes) ? currentReel.likes : [];
-      const liked = likes.includes(actorId);
-      const comments = Array.isArray(currentReel.comments) ? currentReel.comments : [];
-      const canDelete = Boolean(currentReel.authorId && currentReel.authorId === actorId);
-      const ytEmbed = extractYouTubeEmbed(currentReel.videoUrl);
 
-      const mediaHtml = ytEmbed
-        ? `<iframe src="${escapeHtml(ytEmbed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-        : `<video id="activeReelVideo" src="${escapeHtml(currentReel.videoUrl)}" autoplay loop playsinline ${reelMuted ? 'muted' : ''}></video>`;
+      if (forceRebuild || nextKey !== renderedReelIdsKey) {
+        renderedReelIdsKey = nextKey;
+        reelsScrollContainer.innerHTML = reels
+          .map((reel) => {
+            const likes = Array.isArray(reel.likes) ? reel.likes : [];
+            const liked = likes.includes(actorId);
+            const comments = Array.isArray(reel.comments) ? reel.comments : [];
+            const canDelete = Boolean(reel.authorId && reel.authorId === actorId);
+            const ytEmbed = extractYouTubeEmbed(reel.videoUrl);
 
-      feedEl.innerHTML = `
-        <div class="reels-stage">
-          <div id="reelViewport" class="reel-viewport">
-            <div class="reel-top-bar">
-              <span class="reel-pill">ريل ${reelIndex + 1} / ${reels.length} • ${formatTime(currentReel.createdAt)}</span>
-              <button id="toggleReelMuteBtn" type="button" class="reel-sound-btn">${reelMuted ? '🔇 صامت' : '🔊 صوت'}</button>
-            </div>
+            const mediaHtml = ytEmbed
+              ? `<iframe src="${escapeHtml(ytEmbed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+              : `<video src="${escapeHtml(reel.videoUrl)}" loop playsinline preload="metadata" ${reelMuted ? 'muted' : ''}></video>`;
 
-            ${mediaHtml}
+            return `
+              <article class="reel-slide" data-reel-id="${escapeHtml(reel.id)}">
+                ${mediaHtml}
 
-            <div class="reel-overlay-bottom">
-              <div class="reel-meta">
-                <div class="reel-author">@${escapeHtml(currentReel.authorName || 'زائر')}</div>
-                ${currentReel.content ? `<div class="reel-caption">${escapeHtml(currentReel.content)}</div>` : ''}
-              </div>
+                <div class="reel-slide-overlay">
+                  <div class="reel-slide-info">
+                    <div class="reel-slide-author">@${escapeHtml(reel.authorName || 'زائر')} • <span class="time" style="color:#cbd5e1;">${formatTime(reel.createdAt)}</span></div>
+                    ${reel.content ? `<div class="reel-slide-caption">${escapeHtml(reel.content)}</div>` : ''}
+                  </div>
 
-              <div class="reel-side-actions">
-                <button type="button" class="like-btn ${liked ? 'liked' : ''}" data-like="${escapeHtml(currentReel.id)}">
-                  ♥ ${likes.length}
-                </button>
-                <span class="reel-pill">💬 ${comments.length}</span>
-                ${
-                  canDelete
-                    ? `<button type="button" class="danger" data-delete="${escapeHtml(currentReel.id)}">حذف</button>`
-                    : ''
-                }
-              </div>
-            </div>
-          </div>
+                  <div class="reel-slide-actions">
+                    <button type="button" class="glass-btn ${liked ? 'liked' : ''}" data-like="${escapeHtml(reel.id)}" data-reel-like-count>
+                      ♥ ${likes.length}
+                    </button>
+                    <button type="button" class="glass-btn" data-open-comments="${escapeHtml(reel.id)}" data-reel-comment-count>
+                      💬 ${comments.length}
+                    </button>
+                    ${
+                      canDelete
+                        ? `<button type="button" class="danger" data-delete="${escapeHtml(reel.id)}">حذف</button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
 
-          <div class="reel-nav-strip">
-            <button id="prevReelBtn" type="button" class="secondary" ${reelIndex === 0 ? 'disabled' : ''}>السابق ↑</button>
-            <span class="time">اسحب للأعلى أو الأسفل للتنقل</span>
-            <button id="nextReelBtn" type="button" class="secondary" ${reelIndex === reels.length - 1 ? 'disabled' : ''}>التالي ↓</button>
-          </div>
-        </div>
-
-        <div class="card">
-          ${renderCommentsSection(currentReel)}
-        </div>
-      `;
-
-      const viewport = document.getElementById('reelViewport');
-      if (viewport) {
-        viewport.addEventListener('touchstart', (e) => {
-          touchStartY = e.changedTouches[0].clientY;
-        }, { passive: true });
-
-        viewport.addEventListener('touchend', (e) => {
-          const deltaY = touchStartY - e.changedTouches[0].clientY;
-          if (deltaY > 45 && reelIndex < reels.length - 1) {
-            reelIndex += 1;
-            renderReelsView(reels);
-          } else if (deltaY < -45 && reelIndex > 0) {
-            reelIndex -= 1;
-            renderReelsView(reels);
+        reelsScrollContainer.scrollTop = 0;
+        setTimeout(() => syncActiveReelVideoPlayback(), 120);
+      } else {
+        reels.forEach((reel) => {
+          const slide = reelsScrollContainer.querySelector(`[data-reel-id="${CSS.escape(reel.id)}"]`);
+          if (!slide) return;
+          const likes = Array.isArray(reel.likes) ? reel.likes : [];
+          const liked = likes.includes(actorId);
+          const comments = Array.isArray(reel.comments) ? reel.comments : [];
+          const likeBtn = slide.querySelector('[data-reel-like-count]');
+          const commentBtn = slide.querySelector('[data-reel-comment-count]');
+          if (likeBtn) {
+            likeBtn.textContent = `♥ ${likes.length}`;
+            likeBtn.classList.toggle('liked', liked);
           }
-        }, { passive: true });
-      }
-
-      const prevBtn = document.getElementById('prevReelBtn');
-      const nextBtn = document.getElementById('nextReelBtn');
-      const muteBtn = document.getElementById('toggleReelMuteBtn');
-
-      if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-          if (reelIndex > 0) {
-            reelIndex -= 1;
-            renderReelsView(reels);
+          if (commentBtn) {
+            commentBtn.textContent = `💬 ${comments.length}`;
           }
         });
       }
 
-      if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-          if (reelIndex < reels.length - 1) {
-            reelIndex += 1;
-            renderReelsView(reels);
-          }
-        });
-      }
-
-      if (muteBtn) {
-        muteBtn.addEventListener('click', () => {
-          reelMuted = !reelMuted;
-          const vid = document.getElementById('activeReelVideo');
-          if (vid) {
-            vid.muted = reelMuted;
-            vid.play().catch(() => {});
-          }
-          renderReelsView(reels);
-        });
+      if (activeDrawerReelId) {
+        const updatedReel = currentPosts.find((i) => i.id === activeDrawerReelId);
+        if (updatedReel) {
+          drawerCommentsBody.innerHTML = renderCommentsSection(updatedReel);
+        } else {
+          activeDrawerReelId = '';
+          reelCommentsDrawer.classList.add('hidden');
+        }
       }
     }
 
@@ -1228,15 +1348,6 @@
         .join('');
     }
 
-    function renderView(posts) {
-      if (activeTab === 'reels') {
-        const reels = posts.filter((p) => p.type === 'reel' || Boolean(p.videoUrl));
-        renderReelsView(reels);
-      } else {
-        renderFeedView(posts);
-      }
-    }
-
     const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
     onSnapshot(
       q,
@@ -1258,7 +1369,11 @@
           });
         });
         currentPosts = list;
-        renderView(currentPosts);
+        if (onReelsPage) {
+          renderReelsScrollPage(getReelsList(), false);
+        } else {
+          renderFeedView(currentPosts);
+        }
       },
       (err) => {
         log('خطأ في قراءة المنشورات: ' + (err?.message || err));
@@ -1300,7 +1415,6 @@
           postInput.value = '';
           reelUrlInput.value = '';
           clearVideo();
-          reelIndex = 0;
           log('تم نشر الريل بنجاح! ID: ' + docRef.id);
         } catch (err) {
           log('فشل نشر الريل: ' + (err?.message || err));
@@ -1341,7 +1455,13 @@
       }
     });
 
-    feedEl.addEventListener('click', async (e) => {
+    async function handleInteractiveClick(e) {
+      const openCommentsBtn = e.target.closest('[data-open-comments]');
+      if (openCommentsBtn) {
+        openReelCommentsDrawer(openCommentsBtn.dataset.openComments);
+        return;
+      }
+
       const likeBtn = e.target.closest('[data-like]');
       if (likeBtn) {
         const postId = likeBtn.dataset.like;
@@ -1370,9 +1490,9 @@
           log('خطأ الحذف: ' + (err?.message || err));
         }
       }
-    });
+    }
 
-    feedEl.addEventListener('submit', async (e) => {
+    async function handleCommentSubmit(e) {
       const form = e.target.closest('[data-comment-form]');
       if (!form) return;
       e.preventDefault();
@@ -1395,7 +1515,14 @@
       } catch (err) {
         log('خطأ التعليق: ' + (err?.message || err));
       }
-    });
+    }
+
+    feedEl.addEventListener('click', handleInteractiveClick);
+    reelsScrollContainer.addEventListener('click', handleInteractiveClick);
+    reelCommentsDrawer.addEventListener('click', handleInteractiveClick);
+
+    feedEl.addEventListener('submit', handleCommentSubmit);
+    reelCommentsDrawer.addEventListener('submit', handleCommentSubmit);
 
     syncAuthUI();
   </script>
