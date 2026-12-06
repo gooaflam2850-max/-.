@@ -60,7 +60,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -93,6 +93,37 @@
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .tab-btn:hover {
+      background: var(--soft-btn);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
     }
 
     .card {
@@ -133,7 +164,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 76px;
+      min-height: 70px;
     }
 
     button, .file-label {
@@ -198,6 +229,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .media-buttons {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
     .preview-box {
@@ -206,13 +244,13 @@
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: var(--input);
+      background: #000;
     }
 
-    .preview-box img {
+    .preview-box img, .preview-box video {
       width: 100%;
       max-height: 280px;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -222,6 +260,7 @@
       left: 8px;
       padding: 5px 10px;
       font-size: 11px;
+      z-index: 2;
     }
 
     .post {
@@ -246,6 +285,16 @@
       color: var(--text);
     }
 
+    .reel-tag {
+      background: #e11d48;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
     .time {
       font-size: 11px;
       color: var(--muted);
@@ -265,6 +314,27 @@
       border-radius: 12px;
       margin-bottom: 10px;
       background: var(--input);
+      display: block;
+    }
+
+    /* Reels Vertical Frame */
+    .reel-frame {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto 12px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000000;
+      border: 1px solid var(--border);
+    }
+
+    .reel-frame video,
+    .reel-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: cover;
       display: block;
     }
 
@@ -335,6 +405,12 @@
       </div>
     </div>
 
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button id="tabFeedBtn" type="button" class="tab-btn active">المنشورات</button>
+      <button id="tabReelsBtn" type="button" class="tab-btn">الريلز 🎬</button>
+    </div>
+
     <!-- Auth Box -->
     <div id="authCard" class="card hidden">
       <h3 id="authTitle" class="card-title">تسجيل الدخول</h3>
@@ -357,30 +433,49 @@
       </div>
     </div>
 
-    <!-- Create Post Box -->
+    <!-- Create Post / Reel Box -->
     <div class="card">
       <div id="guestNameRow" class="row">
         <input id="authorInput" type="text" placeholder="اسمك (اختياري، الافتراضي: زائر)" />
       </div>
       <div class="row">
-        <textarea id="postInput" placeholder="بماذا تفكر؟"></textarea>
+        <textarea id="postInput" placeholder="بماذا تفكر؟ أو اكتب وصفاً للريل..."></textarea>
       </div>
 
+      <!-- Reel Link Input (Hidden by default unless Reel mode) -->
+      <div id="reelUrlRow" class="row hidden">
+        <input id="reelUrlInput" type="url" dir="ltr" placeholder="ضع رابط YouTube Shorts أو رابط فيديو mp4 مباشر..." />
+      </div>
+
+      <!-- Image Preview -->
       <div id="previewBox" class="preview-box hidden">
         <img id="previewImg" src="" alt="معاينة الصورة" />
-        <button id="clearImgBtn" type="button" class="danger clear-img-btn">إزالة الصورة</button>
+        <button id="clearImgBtn" type="button" class="danger clear-img-btn">إزالة</button>
+      </div>
+
+      <!-- Video File Preview -->
+      <div id="videoPreviewBox" class="preview-box hidden">
+        <video id="previewVideo" controls playsinline></video>
+        <button id="clearVideoBtn" type="button" class="danger clear-img-btn">إزالة الفيديو</button>
       </div>
 
       <div class="post-toolbar">
-        <label class="file-label secondary">
-          <span>صورة</span>
-          <input id="imageInput" type="file" accept="image/*" class="hidden" />
-        </label>
+        <div class="media-buttons">
+          <label id="imageLabel" class="file-label secondary">
+            <span>صورة</span>
+            <input id="imageInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="toggleReelComposerBtn" type="button" class="secondary">+ ريل 🎬</button>
+          <label id="videoFileLabel" class="file-label secondary hidden">
+            <span>ملف فيديو</span>
+            <input id="videoInput" type="file" accept="video/*" class="hidden" />
+          </label>
+        </div>
         <button id="publishBtn" type="button">نشر</button>
       </div>
     </div>
 
-    <div id="feed">جاري تحميل المنشورات...</div>
+    <div id="feed">جاري التحميل...</div>
 
     <pre id="logBox" class="log-box">سجل الحالة جاهز...</pre>
   </div>
@@ -429,10 +524,23 @@
     const authorInput = document.getElementById('authorInput');
     const postInput = document.getElementById('postInput');
     const imageInput = document.getElementById('imageInput');
+    const imageLabel = document.getElementById('imageLabel');
     const previewBox = document.getElementById('previewBox');
     const previewImg = document.getElementById('previewImg');
     const clearImgBtn = document.getElementById('clearImgBtn');
     const publishBtn = document.getElementById('publishBtn');
+
+    // Reels elements
+    const tabFeedBtn = document.getElementById('tabFeedBtn');
+    const tabReelsBtn = document.getElementById('tabReelsBtn');
+    const toggleReelComposerBtn = document.getElementById('toggleReelComposerBtn');
+    const reelUrlRow = document.getElementById('reelUrlRow');
+    const reelUrlInput = document.getElementById('reelUrlInput');
+    const videoFileLabel = document.getElementById('videoFileLabel');
+    const videoInput = document.getElementById('videoInput');
+    const videoPreviewBox = document.getElementById('videoPreviewBox');
+    const previewVideo = document.getElementById('previewVideo');
+    const clearVideoBtn = document.getElementById('clearVideoBtn');
 
     function log(msg) {
       logBox.textContent += '\n' + msg;
@@ -481,6 +589,9 @@
     let isSignup = false;
     let currentPosts = [];
     let pendingImageDataUrl = '';
+    let pendingVideoDataUrl = '';
+    let activeTab = 'feed'; // 'feed' or 'reels'
+    let isReelComposer = false;
 
     function getActorId() {
       return currentUser ? currentUser.uid : 'guest';
@@ -492,6 +603,48 @@
       }
       return authorInput.value.trim() || 'زائر';
     }
+
+    function setComposerMode(reelMode) {
+      isReelComposer = reelMode;
+      if (isReelComposer) {
+        clearImage();
+        imageLabel.classList.add('hidden');
+        reelUrlRow.classList.remove('hidden');
+        videoFileLabel.classList.remove('hidden');
+        toggleReelComposerBtn.textContent = 'رجوع لمنشور عادي';
+        postInput.placeholder = 'اكتب وصفاً للريل...';
+        publishBtn.textContent = 'نشر الريل';
+      } else {
+        clearVideo();
+        reelUrlInput.value = '';
+        reelUrlRow.classList.add('hidden');
+        videoFileLabel.classList.add('hidden');
+        imageLabel.classList.remove('hidden');
+        toggleReelComposerBtn.textContent = '+ ريل 🎬';
+        postInput.placeholder = 'بماذا تفكر؟';
+        publishBtn.textContent = 'نشر';
+      }
+    }
+
+    toggleReelComposerBtn.addEventListener('click', () => {
+      setComposerMode(!isReelComposer);
+    });
+
+    tabFeedBtn.addEventListener('click', () => {
+      activeTab = 'feed';
+      tabFeedBtn.classList.add('active');
+      tabReelsBtn.classList.remove('active');
+      setComposerMode(false);
+      renderPosts(currentPosts);
+    });
+
+    tabReelsBtn.addEventListener('click', () => {
+      activeTab = 'reels';
+      tabReelsBtn.classList.add('active');
+      tabFeedBtn.classList.remove('active');
+      setComposerMode(true);
+      renderPosts(currentPosts);
+    });
 
     function syncAuthUI() {
       if (currentUser) {
@@ -594,6 +747,13 @@
       previewBox.classList.add('hidden');
     }
 
+    function clearVideo() {
+      pendingVideoDataUrl = '';
+      videoInput.value = '';
+      previewVideo.src = '';
+      videoPreviewBox.classList.add('hidden');
+    }
+
     function compressImage(file, maxWidth = 720, quality = 0.7) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith('image/')) {
@@ -643,7 +803,42 @@
       }
     });
 
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('video/')) {
+        log('اختر ملف فيديو صحيح.');
+        return;
+      }
+      if (file.size > 700 * 1024) {
+        log('حجم الفيديو كبير على التخزين المباشر (الحد الأقصى 700KB). ارفعه على YouTube أو أي رابط مباشر وضع الرابط في خانة الرابط!');
+        videoInput.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingVideoDataUrl = String(reader.result || '');
+        previewVideo.src = pendingVideoDataUrl;
+        videoPreviewBox.classList.remove('hidden');
+        log('تم تجهيز ملف الفيديو القصير للنشر.');
+      };
+      reader.onerror = () => log('تعذّر قراءة ملف الفيديو.');
+      reader.readAsDataURL(file);
+    });
+
     clearImgBtn.addEventListener('click', clearImage);
+    clearVideoBtn.addEventListener('click', clearVideo);
+
+    function extractYouTubeEmbed(url) {
+      if (!url) return '';
+      const ytMatch = url.match(
+        /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+      );
+      if (ytMatch && ytMatch[1]) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&playsinline=1`;
+      }
+      return '';
+    }
 
     function formatTime(ts) {
       const millis = typeof ts === 'number' ? ts : Date.now();
@@ -666,26 +861,52 @@
         .replace(/'/g, '&#39;');
     }
 
+    function renderReelMedia(videoUrl) {
+      if (!videoUrl) return '';
+      const ytEmbed = extractYouTubeEmbed(videoUrl);
+      if (ytEmbed) {
+        return `
+          <div class="reel-frame">
+            <iframe src="${escapeHtml(ytEmbed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        `;
+      }
+      return `
+        <div class="reel-frame">
+          <video src="${escapeHtml(videoUrl)}" controls playsinline preload="metadata"></video>
+        </div>
+      `;
+    }
+
     function renderPosts(posts) {
-      if (!posts.length) {
-        feedEl.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد منشورات بعد. اكتب أول منشور!</div>';
+      const filtered = activeTab === 'reels'
+        ? posts.filter((p) => p.type === 'reel' || Boolean(p.videoUrl))
+        : posts;
+
+      if (!filtered.length) {
+        const emptyText = activeTab === 'reels'
+          ? 'لا توجد ريلز بعد. أضف أول ريل بالضغط على (+ ريل 🎬)!'
+          : 'لا توجد منشورات بعد. اكتب أول منشور!';
+        feedEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">${emptyText}</div>`;
         return;
       }
 
       const actorId = getActorId();
 
-      feedEl.innerHTML = posts
+      feedEl.innerHTML = filtered
         .map((p) => {
           const likes = Array.isArray(p.likes) ? p.likes : [];
           const liked = likes.includes(actorId);
           const comments = Array.isArray(p.comments) ? p.comments : [];
           const canDelete = Boolean(p.authorId && p.authorId === actorId);
+          const isReel = p.type === 'reel' || Boolean(p.videoUrl);
 
           return `
             <article class="post">
               <div class="post-head">
                 <div>
                   <span class="author">${escapeHtml(p.authorName || 'زائر')}</span>
+                  ${isReel ? '<span class="reel-tag">ريل</span>' : ''}
                   <span class="time"> • ${formatTime(p.createdAt)}</span>
                 </div>
                 ${
@@ -697,8 +918,10 @@
 
               ${p.content ? `<p class="content">${escapeHtml(p.content)}</p>` : ''}
 
+              ${isReel ? renderReelMedia(p.videoUrl) : ''}
+
               ${
-                p.imageUrl
+                !isReel && p.imageUrl
                   ? `<img class="post-img" src="${escapeHtml(p.imageUrl)}" alt="صورة منشور" onerror="this.style.display='none'" />`
                   : ''
               }
@@ -742,10 +965,12 @@
           const d = docSnap.data();
           list.push({
             id: docSnap.id,
+            type: d.type || (d.videoUrl ? 'reel' : 'post'),
             authorName: d.authorName || 'زائر',
             authorId: d.authorId || '',
             content: d.content || '',
             imageUrl: d.imageUrl || '',
+            videoUrl: d.videoUrl || '',
             createdAt: typeof d.createdAt === 'number' ? d.createdAt : Date.now(),
             likes: Array.isArray(d.likes) ? d.likes : [],
             comments: Array.isArray(d.comments) ? d.comments : []
@@ -761,9 +986,44 @@
 
     publishBtn.addEventListener('click', async () => {
       const content = postInput.value.trim();
-      const imageUrl = pendingImageDataUrl;
       const authorName = getDisplayAuthor();
 
+      if (isReelComposer) {
+        const videoUrl = pendingVideoDataUrl || reelUrlInput.value.trim();
+        if (!videoUrl) {
+          log('ضع رابط YouTube Shorts أو رابط فيديو mp4 أو اختر ملف فيديو قصير.');
+          return;
+        }
+
+        publishBtn.disabled = true;
+        log('جاري نشر الريل...');
+
+        try {
+          const docRef = await addDoc(collection(db, 'posts'), {
+            type: 'reel',
+            authorName,
+            authorId: getActorId(),
+            content,
+            imageUrl: '',
+            videoUrl,
+            createdAt: Date.now(),
+            likes: [],
+            comments: []
+          });
+          postInput.value = '';
+          reelUrlInput.value = '';
+          clearVideo();
+          log('تم نشر الريل بنجاح! ID: ' + docRef.id);
+        } catch (err) {
+          log('فشل نشر الريل: ' + (err?.message || err));
+        } finally {
+          publishBtn.disabled = false;
+        }
+        return;
+      }
+
+      // Standard post
+      const imageUrl = pendingImageDataUrl;
       if (!content && !imageUrl) {
         log('اكتب نصاً أو اختر صورة قبل النشر.');
         return;
@@ -774,10 +1034,12 @@
 
       try {
         const docRef = await addDoc(collection(db, 'posts'), {
+          type: 'post',
           authorName,
           authorId: getActorId(),
           content,
           imageUrl,
+          videoUrl: '',
           createdAt: Date.now(),
           likes: [],
           comments: []
@@ -816,7 +1078,7 @@
         const postId = delBtn.dataset.delete;
         try {
           await deleteDoc(doc(db, 'posts', postId));
-          log('تم حذف المنشور.');
+          log('تم الحذف بنجاح.');
         } catch (err) {
           log('خطأ الحذف: ' + (err?.message || err));
         }
